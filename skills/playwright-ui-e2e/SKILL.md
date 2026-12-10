@@ -20,7 +20,7 @@ Tool preference explicitly chosen by the user, developer, or verified project po
 
 The first time both connected Chrome/native browser and Playwright can answer an ambiguous task, offer the developer a concise choice:
 
-- **Chrome session เดิม** — faster and preserves login state.
+- **Existing Chrome session** — faster and preserves login state.
 - **Playwright** — repeatable and suitable for tests/CI.
 
 Reuse that preference for the current work; do not ask again unless the task or developer preference changes.

@@ -38,4 +38,4 @@ For VS Code, Cursor, VSCodium, or another supported editor, use **open-in-editor
 
 ## Report
 
-Use the user's language: `ส่งคำขอเปิด/แสดง <absolute path> ใน <file manager> แล้ว; ไม่ได้ตรวจว่าหน้าต่าง GUI ปรากฏ`
+Use the user's language, for example: `Requested <file manager> to open/reveal <absolute path>; GUI window visibility was not verified.`

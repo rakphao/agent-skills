@@ -7,7 +7,7 @@ description: Use when project documentation may be stale after changes to code, 
 
 Bring affected documentation into agreement with verified behavior and confirmed decisions. Record history or lessons only when the project's conventions and evidence require them.
 
-When the same request also asks to commit and push (ship, ส่งงาน, ปิดงาน, `/ship`), finish this skill then follow `ship-work`. Do not expand this skill into git closeout.
+When the same request also asks to commit and push (such as `ship` or `/ship`), finish this skill then follow `ship-work`. Do not expand this skill into git closeout.
 
 ## Workflow
 
