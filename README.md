@@ -17,7 +17,7 @@ npx skills add rakphao/agent-skills
 |---|---|---|
 | `action-log-design` | EN | Design and review audit trails and operational action logs by purpose, sensitivity, retention, and growth |
 | `db-lookup-table-contracts` | EN | Audit database lookup/reference tables that drive application behavior |
-| `db-truth-check` | TH / EN | Verify real database schema, relationships, and live rows before coding or answering |
+| `db-truth-check` | EN | Verify real database schema, relationships, and live rows before coding or answering |
 | `deploy-laravel-server` | EN | Safely deploy and verify Laravel apps on self-managed Linux servers (including subfolder installs) |
 | `html-presentation` | EN | Create offline-capable interactive HTML slide decks with keyboard controls and PDF export |
 | `moving-work` | EN | Create a clean resumable repository handoff when moving between sessions or machines |
@@ -28,11 +28,11 @@ npx skills add rakphao/agent-skills
 | `powershell-compatible` | EN | Prevent Windows PowerShell (`pwsh`) quoting, path, redirection, and exit-code pitfalls |
 | `production-incident-remediation` | EN | Safely investigate and remediate live production security incidents with reversible steps |
 | `reconcile-doc` | EN | Reconcile stale project documentation against current code, schema, config, and decisions |
-| `reconcile-doc-and-ship-work` | TH | Run full project doc reconciliation followed by safe commit and push (`reconcile-doc` + `ship-work`) |
+| `reconcile-doc-and-ship-work` | EN | Run full project doc reconciliation followed by safe commit and push (`reconcile-doc` + `ship-work`) |
 | `risk-based-testing` | EN | Select verification depth (strict RED-GREEN, tracer bullets, or direct checks) by failure risk |
 | `route-sdlc-reviews` | EN | Route proportionate independent SDLC reviews by artifact, risk, and capability |
 | `ship-work` | EN | Safely verify, reconcile docs if needed, commit, and push completed work |
-| `ui-ux-best-practice` | TH / EN | Owner acceptance checklist and standards for Thai enterprise admin/CRUD interfaces |
+| `ui-ux-best-practice` | EN | Owner acceptance checklist and standards for enterprise admin/CRUD interfaces |
 | `worktree-closeout` | EN | Safely reconcile and close Git (and optional Orca) worktrees |
 
 ## Optional External Companions

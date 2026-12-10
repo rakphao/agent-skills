@@ -1,55 +1,55 @@
-# Rationalizations & Anti-patterns
+# Rationalizations & Anti-Patterns
 
-> โหลดเมื่อ agent กำลังจะลดมาตรฐานใต้แรงกดดัน (deadline, MVP, authority)  
-> กฎหลักอยู่ที่ [SKILL.md](SKILL.md)
+> Load when an agent is tempted to lower standards under pressure (deadlines, MVP scope, authority).
+> Core rules live in [SKILL.md](SKILL.md).
 
-## เลือก filter interaction จากต้นทุนและวิธีทำงาน
+## Choose Filter Interaction by Cost and Workflow
 
-| แบบ | พฤติกรรม | เลือกเมื่อ |
-|-----|----------|-----------|
-| **Auto-apply** | ช่องข้อความ debounce ก่อน commit; finite select อาจ commit ทันทีหรือ coalesce ช่วงสั้น; effective filter อยู่ใน URL และกลับหน้า 1 | เงื่อนไขเรียบง่าย, query เบา/เร็ว, ผลลัพธ์ทันทีช่วยงานผู้ใช้ และ request rate ควบคุมได้ |
-| **Explicit-submit** | ผู้ใช้จัด draft หลายช่องแล้วกด "ค้นหา" หรือ Enter จึง commit effective filters เข้า URL และยิง query | หลายเงื่อนไขต้องตีความร่วมกัน, ข้อมูลมาก, query แพง, latency สูง หรือต้องให้ผู้ใช้ยืนยันชุดเงื่อนไข |
+| Mode | Behavior | Choose When |
+|---|---|---|
+| **Auto-apply** | Text inputs debounce before committing; finite selects commit immediately or coalesce briefly; effective filters persist in URL and reset to page 1 | Simple criteria, fast/lightweight queries, immediate feedback helps users, and request rate stays controlled |
+| **Explicit-submit** | Users assemble draft filters across multiple controls, then click "Search" or press Enter to commit effective filters to URL and run the query | Multi-criteria combinations, large datasets, expensive queries, high latency, or users need to review criteria before querying |
 
-**Debounce** = หน่วง commit หลังผู้ใช้หยุดพิมพ์เพื่อลด request ต่อเนื่อง; debounce เป็นกลไกของ auto-apply ไม่ใช่เหตุผลว่าหน้านั้นควรใช้ auto-apply
+**Debounce** delays commit after typing stops to reduce rapid requests. Debounce is an implementation mechanism for auto-apply, not justification for choosing auto-apply.
 
-ให้พิจารณาเป็น **surface contract** ไม่ใช่รสนิยมของผู้พัฒนา. หน้าในเมนูเดียวกันควรใช้ commit behavior เดียวกันเมื่อ query cost ใกล้กัน; ความต่างต้องมี evidence จาก volume/performance/contract และถูกบันทึกใน acceptance หรือ parity matrix
+Treat filter interaction as a **surface contract**, not developer preference. Pages within the same menu should share commit behavior when query costs are comparable; any exception requires verifiable volume/performance/contract evidence recorded in acceptance or the parity matrix.
 
 ---
 
 ## Rationalizations
 
-| ข้ออ้าง | ความจริง |
-|---------|----------|
-| "หน้าอื่น debounce ก็ทำตามได้เลย" | เลือกจาก complexity, volume, query cost และ latency ของ surface นี้ แล้วคง consistency ภายในเมนู; รูปแบบจากหน้าอื่นเป็น evidence ได้แต่ไม่แทน contract |
-| "มี debounce แล้ว request คงไม่รัว" | Debounce ลดความถี่แต่ไม่พิสูจน์ว่า query เบาหรือผู้ใช้ไม่ต้องจัดหลายเงื่อนไข; auto-apply ต้องมี rate/latency ที่รับได้และ public-seam test |
-| "ทำปุ่มค้นหาไว้ก่อนปลอดภัยกว่า" | ปุ่มค้นหาที่ไม่มีเหตุผลเพิ่มขั้นตอนและทำให้เมนูเดียวกันไม่สม่ำเสมอ; ใช้ explicit-submit เมื่อ draft/commit boundary มีคุณค่าจริง |
-| "ใส่ soft-delete ใน dialog เพื่อ compliance" | Compliance อยู่ backend/รายงาน — **UI ต้องภาษาคน** |
-| "มีแต่ปุ่มดู ลด clutter" | บังคับเข้า view ก่อนแก้ = คลิกเกิน — row actions ดู/แก้/ลบเป็นมาตรฐาน list |
-| "โยน exception แล้ว error boundary จับ" | ผู้ใช้เห็นหน้า error = ระบบพัง; business error ต้องคืน state ให้ฟอร์ม |
-| "แจ้งสำเร็จหลัง redirect ยาก ข้ามไป" | ผู้ใช้ไม่เดา — ต้องมี flash จริงหรือ fallback ที่ระบุชัด |
-| "ไม่มีเวลาทำ page size / empty state" | ตารางว่างและหน้าที่กระโดด = support ticket; ใช้ checklist ทีละข้อที่เกี่ยว task |
-| "หัวหน้าสั่งข้ามได้" | Skill นี้คือ acceptance ของงาน UI — ถ้าขัด ให้แจและขอตัดสินใจชัด ไม่เงียบ ๆ ลดมาตรฐาน |
-| "มี reference แล้ว เดี๋ยวดูเฉพาะหน้าที่คล้ายกัน" | Reference เป็น contract ไม่ใช่ mood board — ต้อง pin revision, ตรวจ complete relevant tree และทำ parity matrix ก่อน implement |
-| "stack คนละตัว เลยข้าม behavior ได้" | เปลี่ยน implementation ได้ แต่ contract ต้องถูกจัดเป็น stack-native substitute หรือขอ owner ตัดออก ห้าม omission เงียบ ๆ |
-| "ทำ checkbox ไว้ก่อนแล้วให้ user เปิดเอง" | Selection เป็น capability ของ resource ไม่ใช่ preference ของผู้ใช้ — backend ต้องเปิดเมื่อมี batch operation จริง; starter เก็บ implementation แบบปิดได้ |
-| "wrapper บาง ๆ ช่วยให้ชื่ออ่านง่าย" | ถ้าไม่มี behavior ใหม่ wrapper ทำให้ทุก clone เพิ่มจุดแก้ style/contract; ส่ง props ให้ shared component โดยตรง |
-| "กดกลับ browser ก็น่าจะคืนหน้าเดิม" | Navigation contract ต้องส่งและ validate return URL/state อย่างตั้งใจ; browser history ไม่รับประกัน save/redirect/direct-entry |
-| "package ใหม่ทำงาน แปลว่า substitute ครบ" | Package identity/health ไม่พิสูจน์ behavior parity — stack-native substitute ต้องผ่าน test oracle เดียวกับ intent ที่แทน |
-| "matrix เคยผ่านแล้ว ใช้ต่อได้" | เมื่อ reference revision หรือ approved decision เปลี่ยน หลักฐานแถวที่ได้รับผลหมดอายุและต้อง review ใหม่ |
+| Excuse | Reality |
+|---|---|
+| "Another page debounces, so let's copy it" | Choose by this surface's complexity, volume, query cost, and latency while keeping menu consistency; other pages are evidence, not a substitute for a contract. |
+| "We have debounce, so requests won't flood" | Debounce reduces frequency but does not prove the query is cheap or that users do not combine multiple criteria; auto-apply requires acceptable latency/rate and a public-seam test. |
+| "Adding a Search button is safer" | An unnecessary Search button adds friction and creates menu inconsistency; use explicit-submit only when a draft/commit boundary adds real value. |
+| "Mention soft-delete in the dialog for compliance" | Compliance belongs in the backend and reports; **UI copy must be human-readable**. |
+| "Only show a View button to reduce clutter" | Forcing users into View before Edit adds wasted clicks; View/Edit/Delete row actions are standard for lists. |
+| "Throw an exception and let the error boundary catch it" | Full-page error screens look like a crash; business/validation errors must return structured form state. |
+| "Post-redirect success feedback is hard, skip it" | Users should never guess whether a save worked; implement a real flash mechanism or an explicit fallback. |
+| "No time for page size or empty states" | Blank tables and jumping pages generate support tickets; apply the checklist items relevant to the task. |
+| "A lead/manager said to skip it" | This skill is the UI acceptance standard; surface conflicts explicitly and get an owner decision rather than quietly lowering quality. |
+| "We have a reference, let's just glance at similar pages" | A reference is a contract, not a mood board; pin the revision, inspect the complete relevant tree, and maintain a parity matrix before implementing. |
+| "Different stack, so we can skip this behavior" | Implementation may change, but the contract must be classified as a `stack-native substitute` or owner-approved exclusion; never silently omit it. |
+| "Add checkboxes now and let users toggle batch mode" | Selection is a resource capability, not a user preference; render only when backend batch operations exist (starters may keep it disabled). |
+| "A thin wrapper makes the name clearer" | Without new behavior, thin wrappers multiply maintenance across clones; pass props to the shared component directly. |
+| "Browser Back should restore the previous page" | Navigation contracts must pass and validate return URLs/state intentionally; browser history does not guarantee save/redirect/direct-entry flows. |
+| "The new package works, so the substitute is complete" | Package health does not prove behavioral parity; a `stack-native substitute` must pass the same behavioral test oracle as the original intent. |
+| "The parity matrix passed earlier, reuse it" | When the reference revision or approved decisions change, affected rows expire and must be re-reviewed. |
 
-## Anti-patterns
+## Anti-Patterns
 
-- ❌ เลือก auto-apply/explicit-submit ตามความชอบรายหน้า โดยไม่มี cost/latency evidence หรือทำให้เมนูเดียวกัน commit คนละแบบโดยไม่บันทึก exception
-- ❌ ตารางมีแต่ "ดู" ต้องเข้าไปก่อนแก้  
-- ❌ ฟอร์มแก้บนหน้า "ดู"  
-- ❌ ลบไม่มียืนยัน / ยืนยันมี soft-delete  
-- ❌ บันทึกเงียบ ไม่มีแจ้งผล  
-- ❌ พิมพ์ ID ในช่องข้อความ  
-- ❌ ข้อความ dev/sprint โชว์ผู้ใช้  
-- ❌ exception สำหรับ validation  
-- ❌ รหัสภายใน / stack ถึง end user  
-- ❌ sort เฉพาะ rows ในหน้าปัจจุบันร่วมกับ server pagination
-- ❌ checkbox/toggle batch ที่ backend ยังไม่มี operation รองรับ
-- ❌ thin `Delete*Dialog` wrapper ที่มีแต่เปลี่ยนข้อความ
-- ❌ business-model component ปะปนกับ UI primitive โดยไม่แบ่ง ownership
-- ❌ ใช้ reference repo แล้วไม่มี revision + parity matrix
+- Choosing auto-apply vs explicit-submit by per-page whim without cost/latency evidence or undocumented menu inconsistency.
+- List tables showing only "View" and blocking direct Edit/Delete.
+- Embedding an edit form on the View page.
+- Deleting without confirmation, or exposing "soft-delete" jargon in confirmation dialogs.
+- Silent saves with no visible feedback.
+- Asking users to type raw internal IDs in text fields.
+- Exposing developer/sprint notes in end-user UI.
+- Throwing unhandled exceptions for validation errors.
+- Leaking internal error codes or stack traces to end users.
+- Sorting only the current page's rows while using server-side pagination.
+- Rendering multi-select checkboxes or batch toggles without backend batch support.
+- Creating thin `Delete*Dialog` wrappers that only swap text.
+- Mixing business-model components into UI primitives without clear layering.
+- Using a named reference repository without pinning its revision and maintaining a parity matrix.

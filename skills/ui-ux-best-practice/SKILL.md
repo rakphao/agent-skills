@@ -5,218 +5,218 @@ description: >
   CRUD/admin screens, including list, view, edit, form, table, dialog,
   search/filter, pagination, row actions, loading/empty/error/success states,
   microcopy, permissions, or destructive actions; also use when defining CRUD
-  acceptance criteria or kickoff checklists.
+  acceptance criteria or kickoff checklists (including Thai triggers such as
+  "มาตรฐาน UI/UX", "ตรวจหน้า CRUD", "รีวิวหน้า admin").
 ---
 
-# UI/UX Best Practice — Thai Enterprise Admin / CRUD
+# UI/UX Best Practice: Enterprise Admin / CRUD
 
-มาตรฐาน UI สำหรับหน้า **list / view / edit / form / table / dialog** ในระบบ admin องค์กรที่ผู้ใช้เป็นเจ้าหน้าที่/ผู้บริหาร (ไม่ใช่ dev).
+UI standards for **list / view / edit / form / table / dialog** screens in enterprise admin applications used by non-developer staff and managers.
 
-**Core principle:** ทุกอย่างต้อง **อ่านรู้เรื่องเป็นภาษาคน, ทำผิดแล้วกู้ได้, รู้ว่าระบบกำลังทำอะไรอยู่**. เมื่อมีหน้า/คอมโพเนนต์ต้นแบบที่ verify แล้วในโปรเจกต์ → **clone รูปแบบนั้น** อย่าประดิษฐ์ UX ใหม่ทุกโมดูล.
+**Core principle:** Everything must be **human-readable, recoverable from mistakes, and transparent about what the system is doing**. When a verified reference page or component exists in the project, **clone that proven pattern** rather than inventing new UX per module.
 
-**กฎทุกข้อด้านล่างเป็นเกณฑ์บังคับที่ห้ามตัดทอนเอง** คำอ้างอย่าง "MVP / polish later / senior said so" ไม่ยกเว้นกฎด้านล่าง
+**Every rule below is mandatory and cannot be trimmed unilaterally.** Excuses such as "MVP / polish later / senior said so" do not waive these rules.
 
-Skill นี้เป็น **Owner Acceptance Standard** สำหรับงาน CRUD — ไม่ผูก framework หรือ component library. เมื่อ trigger ให้โหลด [CHECKLIST.md](CHECKLIST.md) และใช้ทุกข้อในหมวดที่เกี่ยวข้องเป็น acceptance criteria โดยอัตโนมัติ Agent ห้ามตัดข้อเอง; ถ้าข้อจำกัดหน้างานขัด ให้รายงาน conflict และรอ owner ตัดสิน. ผ่อนได้เฉพาะเมื่อ owner สั่ง override ในงานปัจจุบันโดยตรง.
+This skill is the **Owner Acceptance Standard** for CRUD work, independent of framework or component library. When triggered, load [CHECKLIST.md](CHECKLIST.md) and apply every applicable section as automatic acceptance criteria. Agents may not drop items on their own; if a real-world constraint conflicts, report the conflict and let the owner decide. Exceptions apply only when the owner explicitly overrides them for the current task.
 
-## When to use / not use
+## When to Use / Not Use
 
-**Use:** admin/CRUD list·view·edit·form·table·dialog·search; kickoff acceptance; รีวิว UI ของ flow เหล่านี้ในระบบองค์กรภาษาไทย
+**Use:** Admin/CRUD list, view, edit, form, table, dialog, and search screens; kickoff acceptance criteria; UI reviews for these flows.
 
-**Not:** landing / marketing / ดีไซน์เปิดกว้าง → `frontend-design` เมื่อ runtime ค้นพบ
-**Not:** design tokens / sizing / สี / ฟอนต์ → design system ของโปรเจกต์
+**Not:** Landing pages, marketing sites, or open-ended visual design (use `frontend-design` when available in the runtime).
+**Not:** Design tokens, sizing, colors, or typography (owned by the project's design system).
 
-**Supporting files:** [CHECKLIST.md](CHECKLIST.md) (acceptance) · [RATIONALES.md](RATIONALES.md) (ข้ออ้างที่ห้ามใช้ / อธิบายทำไม)
+**Supporting files:** [CHECKLIST.md](CHECKLIST.md) (acceptance criteria) and [RATIONALES.md](RATIONALES.md) (disallowed excuses and anti-patterns).
 
 ## Routing
 
-| สถานการณ์ | ทำอะไร |
-|-----------|--------|
-| หน้า list หลัก | ครบ §1–2 (search, numbered pagination, row actions, states) |
-| ตารางย่อย / sub-resource ในหน้า detail | empty, permission-aware action, pending/error — **ไม่บังคับ** numbered pagination ถ้าข้อมูลน้อย |
-| Token / สี / ฟอนต์ / ขนาด control | design system ของโปรเจกต์ — skill นี้ไม่นิยาม |
+| Situation | Action |
+|---|---|
+| Main list page | Apply all of sections 1 and 2 (search, numbered pagination, row actions, states) |
+| Sub-table / sub-resource inside a detail page | Require empty state, permission-aware actions, and pending/error feedback; numbered pagination is optional for small datasets |
+| Tokens, colors, fonts, control sizing | Follow the project's design system; this skill does not define tokens |
 
 ---
 
-## 1) List page
+## 1) List Page
 
-- **Search / filter section** ด้านบน (§2)
-- **Pagination แบบเลขหน้าเรียงกัน** (ไม่ใช่แค่ ก่อนหน้า/ถัดไป) + **จำนวนต่อหน้าเริ่มต้น 10** ตัวเลือก 10 / 20 / 50
-- แสดง **จำนวนรวม + ช่วงที่เห็น** (`1–10 จาก 57`)
-- แต่ละแถวมี **row actions: ดู / แก้ไข / ลบ (หรือปิดใช้งาน)** — **ห้ามบังคับเข้าหน้าดูก่อนถึงจะแก้ได้**
-- **ชื่อ/หัวข้อในแถวคลิกไปหน้า "ดู" ได้** (เป็นลิงก์)
-- action ที่ไม่มีสิทธิ์ → **ซ่อนหรือ disable** (§8) — ห้ามโชว์แล้ว error ตอนกด
-- ไม่มีข้อมูล → **empty state + CTA** ไม่ใช่ตารางว่าง
-- การเรียงลำดับต้องทำฝั่งเซิร์ฟเวอร์ด้วย field ที่ whitelist, เก็บ `sort` / `direction` ใน URL และแสดงทิศทางที่กำลังเรียง; **ห้าม sort เฉพาะข้อมูลในหน้าปัจจุบันเมื่อ pagination อยู่ฝั่งเซิร์ฟเวอร์**
-- แถวสลับพื้นหลังคู่/คี่และมี hover; คอลัมน์สถานะ วันที่ และจัดการใช้ความกว้างเท่าที่เนื้อหาต้องการ ไม่กินพื้นที่ว่าง; คอลัมน์จัดการชิดขวาและ action อยู่แถวเดียวเมื่อพื้นที่พอ
-- จำนวนต่อหน้าอยู่กลุ่มเดียวกับ pagination และเมนูต้องไม่ถูกตัดด้วยขอบ container/viewport
-- checkbox เลือกหลายรายการ render เฉพาะเมื่อ backend ส่ง capability ว่า resource นี้มี batch operation จริง; **ห้ามมี toggle ให้ผู้ใช้เปิดโหมดเอง**. Starter เก็บ implementation แบบปิดไว้เพื่อ clone ภายหลังได้ แต่ห้ามแสดง UI ที่ยังไม่มีงาน batch รองรับ
+- **Search / filter section** at the top (section 2).
+- **Numbered pagination** (not just Previous/Next) + **default page size of 10** with 10 / 20 / 50 options.
+- Display **total count and visible range** (for example, `1-10 of 57`).
+- Each row provides **row actions: View / Edit / Delete (or Deactivate)**. Never force users to open the View page before they can edit.
+- **Row title/name is clickable** and navigates to the View page.
+- Unauthorized actions are **hidden or disabled** (section 8); never show an enabled button that fails on click.
+- No records: show an **empty state + permission-aware CTA**, never a blank table.
+- Sorting must execute server-side on whitelisted fields, persist `sort` and `direction` in the URL, and indicate the active sort direction in the header. **Never sort only the current page when pagination is server-side.**
+- Provide zebra striping (alternating row backgrounds) and hover states; keep status, date, and action columns sized to content; right-align the actions column and keep actions on a single line when space permits.
+- Keep the page-size selector grouped with pagination, ensuring its dropdown/popover is never clipped by container or viewport boundaries.
+- Render multi-select row checkboxes only when the backend exposes a real batch operation capability for that resource. **Never add a user-facing toggle to enable selection mode without backend batch support.** Starters may keep a disabled implementation for future cloning, but must not expose unsupported batch UI.
 
 ## 2) Search / Filter
 
-- เลือก **interaction strategy ต่อ surface** จาก complexity, data volume, query cost และ latency แล้วใช้ให้สม่ำเสมอภายในเมนูเดียวกัน:
-  - **Auto-apply:** filter เรียบง่ายและ query เบา/เร็ว. ช่องข้อความ debounce ก่อน commit; select ค่าจำกัดอาจ commit ทันทีหรือ coalesce ช่วงสั้นเมื่อยังไม่ทำให้ request รัว
-  - **Explicit-submit:** filter หลายเงื่อนไข, ผู้ใช้ต้องจัดชุดเงื่อนไขร่วมกัน, ข้อมูลมาก, query แพง หรือ latency สูง. เก็บ draft แยกจาก effective filters แล้ว commit เมื่อกด **"ค้นหา"** หรือ Enter ในฟอร์มค้นหา
-- บันทึก strategy และเหตุผลใน acceptance/parity evidence ของหน้า. ถ้าหน้าในเมนูเดียวกันใช้ต่างกัน ต้องมี exception จาก volume/performance/contract ที่ตรวจได้
-- มีปุ่ม **"รีเซ็ต"** = ล้างทุกช่อง + กลับหน้า 1
-- **ทุกตัวกรองมี label** (ไม่พึ่ง placeholder อย่างเดียว)
-- ช่องข้อความ = **กลุ่ม input + ปุ่ม ✕ ล้างเฉพาะช่องนั้น**. Auto-apply commit การล้างด้วย strategy เดียวกับช่องนั้น; explicit-submit ล้างเฉพาะ draft จนกดค้นหา ส่วนรีเซ็ต commit การล้างทั้งหมดทันที
-- เก็บ effective filter / หน้า / ขนาดหน้า **ใน URL (หรือ state ที่แชร์/ย้อนกลับได้เทียบเท่า)**; เมื่อ effective filter เปลี่ยนให้กลับหน้า 1
-- เก็บ sort และ filter แบบหลายค่าใน URL ด้วย; การเลือกหลาย tag โดยทั่วไปใช้ OR เว้นแต่ domain ระบุอย่างอื่น
-- Explicit-submit วางปุ่มค้นหา/รีเซ็ตชิดขวาและอยู่บรรทัดเดียวกับ input เมื่อพื้นที่พอ; auto-apply ไม่ต้องสร้างปุ่มค้นหาเทียม
+- Choose the **interaction strategy per surface** based on complexity, data volume, query cost, and latency, and keep it consistent within the same menu section:
+  - **Auto-apply:** simple filters with fast, lightweight queries. Debounce text inputs before committing; finite selects may commit immediately or coalesce briefly if request rate stays controlled.
+  - **Explicit-submit:** multi-criteria filters, combined filter building, large datasets, expensive queries, or high latency. Keep draft state separate from effective filters and commit on clicking **"Search"** or pressing Enter in the search form.
+- Record the chosen strategy and rationale in acceptance/parity evidence. Any difference between pages in the same menu requires verifiable volume, performance, or contract justification.
+- Provide a **"Reset"** button that clears all fields and returns to page 1.
+- **Every filter must have an explicit label** (never rely on placeholder text alone).
+- Text search inputs use an **input group with an inline clear (`✕`) button**. Auto-apply commits the clear using the input's strategy; explicit-submit clears only the draft until submitted; Reset commits clearing all filters immediately.
+- Persist effective filters, page number, and page size **in the URL (or equivalent shareable/back-navigable state)**; reset to page 1 whenever effective filters change.
+- Persist sort state and multi-value filters in the URL as well; multi-tag selections default to OR semantics unless the domain specifies otherwise.
+- For explicit-submit, right-align Search/Reset buttons on the same row as the inputs when space permits; for auto-apply, do not render a non-functional Search button.
 
-เกณฑ์ตัดสินและข้ออ้างที่พบบ่อย: [RATIONALES.md](RATIONALES.md)
+Decision criteria and common rationalizations: [RATIONALES.md](RATIONALES.md).
 
-## 3) แยก List / View / Edit
+## 3) Separate List / View / Edit
 
-| หน้า | ทำได้ | ห้าม |
-|------|--------|------|
-| **View** | อ่านอย่างเดียว + จัดการ sub-resource (เพิ่ม/ลบ + ยืนยัน + แจ้งผล); header: แก้ไข / ลบ / กลับ | ฟอร์มแก้ฟิลด์หลักบนหน้า view |
-| **Edit** | ฟอร์มอย่างเดียว + **บันทึก / ยกเลิก** | ปุ่มลบ / ดู / action อื่นบน edit |
-| **List** | search, pagination, row actions | ยัดฟอร์มทั้งก้อน |
+| Page | Allowed | Forbidden |
+|---|---|---|
+| **View** | Read-only details + sub-resource management (add/remove with confirmation and feedback); header actions: Edit / Delete / Back | Inline form editing primary fields on the View page |
+| **Edit** | Form only + **Save / Cancel** | Delete, View, or unrelated actions on the Edit page |
+| **List** | Search, pagination, row actions | Embedding the full edit form |
 
-เส้นทางหลังบันทึกต้องกำหนดโดยเจตนาและทดสอบตาม origin: edit ที่มาจาก list ต้องกลับ URL เดิมครบ search/filter/sort/page/page size; edit ที่เข้าตรงให้กลับ view. Create จะไป view หรือ list หน้า 1 พร้อม reset filter ให้เลือกตาม contract ของโปรเจกต์และต้องทดสอบ — ห้ามเดาจาก browser history
+Post-save navigation must be intentional and tested by entry origin: editing from List returns to the exact prior List URL (preserving search, filters, sort, page, and page size); direct Edit returns to View. Create navigation (to View or to List page 1 with reset filters) must follow the documented project contract and be tested; never rely on `browser.back()`.
 
-## 4) Dialog & destructive
+## 4) Dialogs and Destructive Actions
 
-- ลบ / ปิดใช้งาน / ปิดรายการ / อนุมัติที่ยกเลิกยาก ฯลฯ → **กล่องยืนยันก่อน** — ห้ามกดทีเดียวหาย
-- ระบุ **ชื่อ entity** (`ลบผู้ใช้ **สมชาย ใจดี**?`) + ผลลัพธ์ภาษาคน
-- ปุ่มยืนยัน = **คำกริยาจริง** (`ลบผู้ใช้`) ไม่ใช่ `ตกลง`
-- **ห้าม jargon หลังบ้านใน UI:** soft-delete, revision/entity log, audit trail ชื่อเทคนิค, status code, stack — map เป็นผลที่ผู้ใช้เข้าใจ (เช่น "นำออกจากรายการ") เฉพาะเมื่อจริงและจำเป็น  
-  งาน compliance / audit อยู่ที่ **backend และรายงาน** ไม่ใช่ข้อความใน dialog
+- Delete, deactivate, close, or hard-to-reverse approval actions must open a **confirmation dialog** first; never execute irreversibly on a single click.
+- Name the **specific entity** (for example, `Delete user **Jane Doe**?`) and describe the real-world consequence in plain language.
+- Confirmation button uses a **concrete action verb** (for example, `Delete user`), never generic `OK`.
+- **No backend jargon in the UI:** never expose terms like soft-delete, revision/entity log, technical audit trail names, raw status codes, or stack traces. Translate to user-facing impact (for example, "will no longer appear in active lists") only when accurate and helpful. Compliance and auditing belong in the **backend and reports**, not confirmation dialogs.
 
-## 5) Feedback & states
+## 5) Feedback and States
 
-| State | ต้องมี |
-|-------|--------|
-| กำลังโหลดทั้งหน้า | skeleton / spinner / ข้อความ "กำลังโหลด…" |
-| กำลังโหลดเฉพาะส่วน | skeleton/spinner เฉพาะส่วนนั้น |
-| รายการว่าง | empty state + CTA ตามสิทธิ์ |
-| ค้นแล้วไม่เจอ | บอกไม่พบผล + ทางล้างตัวกรอง (แยกจากรายการว่างจริง) |
-| กำลังทำ action | disable ปุ่ม + ข้อความเช่น "กำลังบันทึก…" / "กำลังลบ…" |
-| สำเร็จ | แสดง **toast/flash** ที่ระบุ action/entity ("บันทึกผู้ใช้สำเร็จ") — ห้าม "สำเร็จ" ลอย ๆ |
-| ล้มเหลว | แจ้ง error แบบ toast หรือในหน้า — **ห้ามเงียบ** |
+| State | Requirement |
+|---|---|
+| Full-page loading | Skeleton, spinner, or explicit loading message ("Loading...") |
+| Section loading | Scoped skeleton or spinner for that section |
+| Empty list | Empty state + permission-aware CTA |
+| No search results | Distinguish clearly from a truly empty list, with a way to clear filters |
+| Action pending | Disable trigger button + pending label ("Saving...", "Deleting...") |
+| Success | **Toast/flash** naming the action and entity ("User saved"); never a bare "Success" |
+| Failure | Visible toast or inline error message; **never fail silently** |
 
-หลังเปลี่ยนหน้า/redirect แล้วจะโชว์ "สำเร็จ": ต้องมี **กลไก flash จริง** (query flag, session flash, หรือเทียบเท่า) — **ห้าม claim ว่ามี toast หลัง redirect ถ้ายังไม่มีกลไก**
+Showing a success message after redirect requires a **real flash mechanism** (session flash, query flag, or equivalent). **Never claim a post-redirect toast exists without a working mechanism.**
 
-## 6) Forms & errors
+## 6) Forms and Errors
 
-- ส่งฟอร์มแล้วฝั่งเซิร์ฟเวอร์คืน **state ที่ UI ใช้ได้**: ข้อผิดพลาดรายช่อง, ข้อผิดพลาดทั้งฟอร์ม, ค่าที่กรอกไว้, สถานะสำเร็จ
-- **ห้ามโยน exception ไปหน้า error เต็มจอ** สำหรับ validation / business error ที่ผู้ใช้แก้ได้
-- exception / 500 เฉพาะ system/invariant (บริการล่ม, bug)
-- ชั้น service โยน error ภายในได้ แต่ **ชั้นที่คุยกับ UI ต้องแปลงเป็นข้อความผู้ใช้ก่อน**
-- **คงค่าที่กรอกเมื่อ error**
-- อ้างถึง entity อื่นด้วย **รายการเลือก (select / combobox)** — **ห้ามให้พิมพ์รหัสภายใน/ID เอง**
-- ช่องบังคับมีเครื่องหมายบ่งชี้; Enter ในช่องข้อความ = submit; ปิดปุ่ม submit ขณะกำลังบันทึก
-- error ใต้ field ต้องไม่ดัน control ข้างเคียงให้แนว input ไม่ตรงกัน; form layout ต้องรองรับพื้นที่ error อย่างสม่ำเสมอ
-- visible control ใช้ design-system component เป็นค่าเริ่มต้น (เช่น select/combobox/date picker); ใช้ native control เฉพาะเมื่อเป็น decision ที่ตั้งใจและ behavior/appearance ตรงมาตรฐาน. hidden input ไม่อยู่ในข้อห้ามนี้
+- Server form submissions return **UI-consumable state**: field-level errors, form-level errors, preserved input values, and success status.
+- **Never throw an unhandled exception to a full-page error screen** for validation or user-fixable business errors.
+- Reserve exceptions and HTTP 500 for genuine system/invariant failures (outages, bugs).
+- Service layers may throw internal errors, but the **UI boundary must translate them into end-user messages first**.
+- **Preserve user-entered values on error.**
+- Reference related entities via **select or combobox controls**; **never ask users to type internal IDs**.
+- Mark required fields clearly; pressing Enter in text inputs submits the form; disable submit while saving.
+- Field error messages must not shift neighboring controls out of alignment; reserve or manage vertical layout consistently.
+- Visible controls default to design-system components (select, combobox, date picker); use native controls only as an intentional decision that meets appearance and behavior standards (hidden inputs are exempt).
 
-### Error taxonomy
+### Error Taxonomy
 
-| ประเภท | UI |
-|--------|-----|
-| รายช่อง | ใต้ช่องนั้น |
-| ทั้งฟอร์ม | เหนือฟอร์ม ใกล้จุดที่แก้ได้ |
-| รายการ/ปุ่มในแถว | กล่องใกล้ action นั้น + บอกวิธีแก้ |
-| ไม่มีสิทธิ์ / ไม่พบ | ซ่อนหรือ disable ก่อน; ถ้าหลุดแล้วไปหน้าไม่อนุญาต / ไม่พบ / redirect ตาม policy |
-| ระบบ (production) | ข้อความทั่วไป "เกิดข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ" — **ห้าม** รหัสภายใน, SQL/ORM raw, stack, ID ดิบ |
+| Category | UI Placement |
+|---|---|
+| Field-level | Directly beneath the field |
+| Form-level | Above the form near actionable controls |
+| Row / inline action | Box or toast near the action with recovery guidance |
+| Unauthorized / not found | Hide or disable proactively; if reached directly, handle via policy (403/404/redirect) |
+| System error (production) | Generic end-user message ("Something went wrong. Please contact the administrator."); **never** internal error codes, raw SQL/ORM text, stack traces, or raw IDs |
 
 ## 7) Tables
 
-- header คงที่เมื่อเลื่อน (ถ้าตารางสูง); แถวมี hover; กว้างเกิน → เลื่อนแนวนอนได้ ไม่ดันพัง layout
-- วันที่แสดง **พ.ศ.** รูปแบบอ่านง่าย — ห้ามโชว์ ISO/timestamp ดิบให้ผู้ใช้
-- ตัวเลขจัดรูปแบบ; คอลัมน์ "จัดการ" กว้างพอ; control ในตารางใช้ขนาดกะทัดรัดตาม design system โปรเจกต์
-- status ที่แก้ได้ในตารางใช้ compact action menu/dropdown ที่แสดงสถานะปัจจุบันเป็น trigger; อย่าใช้ placeholder เช่น "เปลี่ยนสถานะ"
+- Sticky headers when scrolling tall tables; row hover highlights; horizontal scroll on overflow without breaking page layout.
+- Format dates for the product's target locale in human-readable form (for example, localized calendar format such as Buddhist Era in Thai enterprise apps); never display raw ISO timestamps to end users.
+- Format numbers consistently; give the Actions column enough width; use compact table controls matching the project's design system.
+- Editable inline status controls use a compact action menu/dropdown whose trigger displays the current status; never use a generic placeholder like "Change status".
 
-## 8) Permission-aware actions
+## 8) Permission-Aware Actions
 
-- ไม่มีสิทธิ์ → **ซ่อนหรือ disable** (ถ้า disable ควรมีเหตุผลสั้น ๆ)
-- ตรวจสิทธิ์ **ฝั่งเซิร์ฟเวอร์** ก่อน — การซ่อนปุ่มใน UI ไม่ใช่ security
-- action ที่เปลี่ยนสถานะสำคัญ / ย้อนยาก: ยืนยัน + ปิดปุ่มตอน pending + แจ้งสำเร็จ/ล้มเหลว + ตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ + บันทึกประวัติตามกฎโปรเจกต์ (ไม่โชว์ศัพท์เทคนิคของประวัติใน UI)
+- Unauthorized actions: **hide or disable** (when disabled, provide a brief reason).
+- Always enforce permissions **server-side**; hiding UI buttons is not security.
+- High-impact or hard-to-reverse state transitions require: confirmation, disabled pending state, success/failure feedback, server-side authorization, and backend history logging per project policy (without exposing technical audit jargon in UI copy).
 
-## 9) Microcopy & a11y
+## 9) Microcopy and Accessibility (a11y)
 
-- ภาษาไทยสำหรับ end user; **ห้าม** ข้อความ sprint / dev / internal
-- ผูก label กับช่องกรอก; ปุ่มมีแต่ไอคอนต้องมีข้อความสำหรับ screen reader; focus มองเห็นชัด
-- status ที่เปลี่ยนแบบ dynamic เช่น loading/success/error ต้องประกาศผ่าน live region, `role="status"`/`role="alert"` หรือกลไกเทียบเท่าตาม component framework
-- **องค์ประกอบที่คลิกได้ทุกจุดมี `cursor-pointer`** — ห้ามพึ่ง default ของ browser หรือของ component library: `<button>` HTML มาตรฐานคือ arrow ไม่ใช่มือ, และ shadcn-vue/Radix component อย่าง `DropdownMenuItem`/`SelectItem`/`DropdownMenuSubTrigger`/`DropdownMenuCheckboxItem`/`DropdownMenuRadioItem` มา default เป็น `cursor-default` ตาม semantic ของ Radix เอง (menu item ไม่ใช่ hyperlink) ต้อง override เป็น `cursor-pointer` ทุกจุดที่ผู้ใช้คลิกได้จริง ไม่ใช่แค่ `<a>`; ปุ่มทำลายใช้สไตล์ destructive; ลำดับ primary / secondary ชัด
+- Write clear end-user copy in the product's target language; **never** expose sprint notes, developer jargon, or internal identifiers.
+- Associate every `<label>` with its input; icon-only buttons require accessible screen-reader text; focus outlines must be clearly visible.
+- Announce dynamic loading, success, and error updates via live regions (`role="status"`, `role="alert"`, or framework equivalent).
+- **Every clickable element must use `cursor-pointer`**. Do not rely on browser defaults (`<button>` defaults to arrow) or component library defaults (for example, Radix/shadcn `DropdownMenuItem`, `SelectItem`, `DropdownMenuSubTrigger`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem` default to `cursor-default`). Override to `cursor-pointer` on every genuinely clickable element; style destructive actions distinctly; keep primary/secondary hierarchy clear.
 
-### ตัวอย่างข้อความ
+### Copy Examples
 
-| สถานการณ์ | ตัวอย่าง |
-|-----------|----------|
-| สำเร็จ | "บันทึกผู้ใช้สำเร็จ", "ลบเอกสารสำเร็จ" |
-| business error | "เลขรายการนี้มีอยู่แล้ว", "สถานะปัจจุบันยังดำเนินการต่อไม่ได้" |
-| ยืนยันลบ | "ลบผู้ใช้ **สมชาย ใจดี**? จะไม่แสดงในรายการใช้งานปกติ" |
-| ระบบพัง | "เกิดข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ" |
-
----
-
-## ต้นแบบและ reference
-
-เมื่อลงมือ implement ในโปรเจกต์จริง:
-
-1. หา list / form / dialog ที่ **verify แล้วและตรงมาตรฐานนี้** แล้ว clone โครงสร้าง
-2. ถ้ายังไม่มีส่วนประกอบที่ใช้ร่วม (เลขหน้า, เลือกจำนวนต่อหน้า, ปุ่ม ✕ ในช่องค้นหา, empty state, flash หลัง redirect) → **สร้างตอน apply** อย่า claim ว่ามีแล้ว
-3. ยึด token/sizing จาก design system ของโปรเจกต์นั้น
-
-### ชั้นของ component และการ clone
-
-- UI primitive ที่ไม่รู้จัก business model อยู่ในชั้น design system; shared business component รับ type/contract ของ model ได้โดยตั้งใจ; page-specific composition อยู่ใต้ feature/page นั้น
-- ใช้ shared behavior โดยตรงเมื่อ entity ต่างกันเพียงข้อความ/props; ห้ามสร้าง thin wrapper เช่น `DeletePostDialog` ที่ไม่มี behavior ใหม่ เพราะทุก clone จะเพิ่มจุดที่ต้องตามแก้
-- รูปแบบ style/layout ที่ใช้ซ้ำให้รวมเป็น semantic CSS class; structure/state/behavior ที่ใช้ซ้ำให้รวมเป็น reusable component. Tailwind utility ในหน้าควรเป็น helper บาง ๆ สำหรับความต่างเฉพาะจุด
-
-### Named-reference parity gate
-
-เมื่อผู้ใช้ระบุ repo, starter, feature หรือเอกสารเป็นต้นแบบ ต้องทำก่อน implement:
-
-1. ยืนยัน path/repository identity และ revision ที่ตรวจ
-2. ตรวจ complete tree และอ่าน code/docs/ADR ที่เกี่ยวข้องทั้งหมด; ถ้า reference เป็น docs-only ให้ยอมรับว่าเอกสารคือ source และห้ามอ้างว่ามี code ให้ copy
-3. เก็บ parity matrix ในเอกสารควบคุมที่ tracked ของโปรเจกต์ และแนบ inventory ของไฟล์/หัวข้อที่ใช้พิสูจน์ว่า review ครบ relevant scope. แยกทุก contract เป็น `adopt` (นำมาใช้), `stack-native substitute` (แทนด้วยกลไก native ของ stack), หรือ `explicitly excluded/superseded` (ตัดออก/แทนที่ด้วย decision ที่ owner อนุมัติ)
-4. `stack-native substitute` ต้องมี test oracle (เกณฑ์ตรวจ behavior ภายนอก) เดียวกับ intent ของ reference ไม่ใช่แค่ใช้ package สำเร็จ
-5. ก่อน ship ตรวจ matrix ซ้ำกับ implementation/tests; contract ที่ยังไม่จัดประเภทหรือไม่มี evidence ถือว่างานยังไม่ครบ. หาก reference revision หรือ approved decision เปลี่ยน ให้ invalidate แถวที่ได้รับผลกระทบและ review ใหม่ก่อนใช้หลักฐานเดิม
-
-การ clone ต้องคง behavior ที่พิสูจน์แล้ว ไม่ใช่แค่หน้าตา และห้ามปล่อย omission เงียบ ๆ เพราะ stack ต่างกัน
-
-## Evidence rule
-
-ทุก `[x]` ใน checklist ต้องมีหลักฐาน: path/line, ชื่อเทส, screenshot, หรือผลคำสั่ง  
-**ห้าม** ติ๊กจาก "ดูเหมือนทำแล้ว"
-
-## Test minimum (ฟอร์ม/flow หลัก)
-
-- submit ไม่ผ่าน: ค่าที่กรอกยังอยู่ + แสดง error รายช่อง
-- สำเร็จ: ข้อมูลถูกสร้าง/อัปเดตจริง หรือยืนยันผ่านชั้น service/ฐานข้อมูล
-- business/duplicate: แสดงข้อความในฟอร์มหรือกล่องใกล้ action — ไม่มีหน้า error เต็มจอ
-- สิทธิ์: ปุ่มถูกซ่อน/disable หรือถูกปฏิเสธตาม policy
-- ถ้ารอบงานสั่งทดสอบเบราว์เซอร์: ยืนยันว่า flow หลักไม่เด้งหน้า error เต็มจอจาก validation
+| Scenario | Example |
+|---|---|
+| Success | "User saved", "Document deleted" |
+| Business error | "This reference number already exists", "Current status does not allow this action" |
+| Delete confirmation | "Delete user **Jane Doe**? They will no longer appear in active lists." |
+| System error | "Something went wrong. Please contact the administrator." |
 
 ---
 
-## Red flags — STOP แล้วแก้ก่อน ship
+## Reference Patterns and Cloning
 
-- filter strategy ไม่มีเหตุผล/evidence, ยิง request รัว, หรือใช้ไม่สม่ำเสมอในเมนูเดียวกันโดยไม่มี exception ที่พิสูจน์ได้
-- pagination แค่ prev/next หรือจำนวนต่อหน้าตายตัวที่ไม่ตรงมาตรฐาน (เริ่ม 10)
-- list มีแต่ปุ่ม **"ดู"** — ต้องเข้า view ก่อนถึงแก้/ลบ
-- ยืนยันมี **soft-delete / revision / audit / status code** แบบศัพท์เทคนิค
-- ปุ่มยืนยัน = **"ตกลง"** แทนคำกริยา
-- validation โยน exception → หน้า error เต็มจอ
-- ผู้ใช้พิมพ์ **ID/รหัสภายใน** เอง
-- บันทึก/ลบแล้ว **เงียบ** (ไม่มีแจ้งผลที่มีกลไกจริง)
-- โชว์ปุ่มที่ไม่มีสิทธิ์แล้วพึ่ง error ตอนกด
-- ยัดฟอร์ม edit บนหน้า view หรือปุ่มลบบนหน้า edit
-- sort เฉพาะหน้าปัจจุบันทั้งที่ pagination อยู่ฝั่งเซิร์ฟเวอร์
-- checkbox เลือกหลายรายการหรือ toggle โหมด batch ทั้งที่ backend ไม่มี batch contract
-- สร้าง thin entity wrapper รอบ shared dialog/component โดยไม่มี behavior ใหม่
-- ใช้ named reference แล้วไม่มี parity matrix หรือยังมี contract ที่ไม่จัดประเภท
-- "เดี๋ยว polish" / "MVP พอ" สำหรับข้อใน skill นี้
+When implementing in a real project:
 
-**เจอ red flag = ยังไม่ ship จุดนั้น — แก้ให้ตรงมาตรฐานก่อน**
+1. Locate a **verified list / form / dialog** that already meets these standards and clone its structure.
+2. If shared building blocks are missing (numbered pagination, page-size selector, input clear button, empty state, post-redirect flash), **build them during implementation** rather than claiming they already exist.
+3. Follow the project's design system for tokens and sizing.
 
-ข้ออ้างใต้แรงกดดัน + anti-patterns เต็ม: [RATIONALES.md](RATIONALES.md)
+### Component Layering and Reuse
 
-## Quick acceptance paste
+- Business-agnostic UI primitives live in the design-system layer; shared business components intentionally accept domain types/contracts; page-specific compositions live under their feature/page.
+- Reuse shared behavior directly when entities differ only by copy/props; never create thin wrappers such as `DeletePostDialog` that add no new behavior and multiply maintenance points.
+- Consolidate repeated styling/layout into semantic CSS classes and repeated structure/state/behavior into reusable components; keep page-level utility classes thin and targeted.
 
-งาน list → หมวด List + Search จาก [CHECKLIST.md](CHECKLIST.md)  
-งาน form → Form + Error handling  
-งานลบ/ปิด → Dialog / Destructive  
-ทุกงาน → States & Feedback ที่เกี่ยว + Evidence rule  
+### Named-Reference Parity Gate
+
+When the user designates a repo, starter, feature, or doc as a reference, complete these steps before implementing:
+
+1. Verify the exact repository/path identity and reviewed revision.
+2. Inspect the complete relevant tree (code, docs, ADRs); if the reference is docs-only, treat docs as the source and never claim code exists to copy.
+3. Maintain a tracked parity matrix in the project with an inventory proving complete scope coverage. Classify every contract as `adopt`, `stack-native substitute`, or `explicitly excluded/superseded` (with owner approval).
+4. Every `stack-native substitute` must pass the same external behavior test oracle as the reference intent, not merely install a package.
+5. Re-verify the matrix against implementation and tests before shipping; any unclassified contract or missing evidence means work is incomplete. If the reference revision or approved decisions change, invalidate affected rows and re-review.
+
+Cloning must preserve proven behavior, not merely visual appearance, and must never silently omit contracts across different stacks.
+
+## Evidence Rule
+
+Every `[x]` in [CHECKLIST.md](CHECKLIST.md) requires verifiable evidence: file path/line, test name, screenshot, or command output.
+**Never** check off items based on "looks done".
+
+## Minimum Tests (Core Forms and Flows)
+
+- Invalid submit: entered values are preserved and field errors display inline.
+- Success path: data is actually created/updated and verified through service or database layers.
+- Business/duplicate error: displays inline in the form or near the action with no full-page error screen.
+- Permissions: unauthorized buttons are hidden/disabled or rejected per policy.
+- When browser testing is in scope: verify primary flows never bounce to a full-page error screen on validation failures.
+
+---
+
+## Red Flags: STOP and Fix Before Shipping
+
+- Filter strategy has no cost/latency rationale, fires excessive requests, or varies inconsistently within the same menu without documented justification.
+- Pagination is only Prev/Next or has a hardcoded non-standard page size (not defaulting to 10).
+- List page only offers **"View"** and forces users into View before Edit/Delete.
+- Confirmation dialog exposes **soft-delete / revision / audit / status code** jargon.
+- Confirmation button says generic **"OK"** instead of a concrete verb.
+- Validation throws an unhandled exception to a full-page error screen.
+- Users are asked to type **raw internal IDs**.
+- Save/delete completes **silently** without a real feedback mechanism.
+- Unauthorized buttons are shown enabled and rely on failing after click.
+- Edit form embedded on the View page, or Delete button placed on the Edit page.
+- Client-side sorting of only the current page alongside server-side pagination.
+- Multi-select checkboxes or batch mode toggles with no backend batch contract.
+- Thin entity wrappers around shared dialogs/components with no new behavior.
+- Named reference used without a pinned revision and parity matrix.
+- "We'll polish later" or "good enough for MVP" used to waive any rule in this skill.
+
+**Any red flag blocks shipping that screen until fixed.**
+
+Full rationalizations under pressure and anti-patterns: [RATIONALES.md](RATIONALES.md).
+
+## Quick Acceptance Paste
+
+List work -> List + Search sections from [CHECKLIST.md](CHECKLIST.md)
+Form work -> Form + Error handling sections
+Delete/deactivate work -> Dialog / Destructive section
+All work -> Applicable States & Feedback + Evidence rule

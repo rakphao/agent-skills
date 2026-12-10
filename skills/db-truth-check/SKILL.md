@@ -1,123 +1,115 @@
 ---
 name: db-truth-check
-description: Verify real database schema, table/column names, relationships, and live rows before coding or answering. ใช้เมื่อไม่แน่ใจว่าโครงสร้างฐานข้อมูล, ชื่อ table/column, ความสัมพันธ์, หรือข้อมูลจริงใน DB ของโปรเจกต์ใด ๆ เป็นอย่างไร ให้หยุดเดาแล้วพิสูจน์จาก DB จริงก่อน โดยเริ่มจากหาแหล่ง credentials หรือ connection source ในโปรเจกต์ เช่น appsettings.json, .env, docker-compose, compose.yaml, secrets/config files หรือเอกสาร deploy และถ้ายังไม่ชัดให้ถาม dev ให้ชี้ source of truth ก่อน
+description: Verify real database schema, table/column names, relationships, and live rows before coding or answering (including Thai triggers such as "เช็ก DB จริง", "ตรวจฐานข้อมูลจริง", "พิสูจน์จาก DB"). Stop guessing and inspect the actual database read-only first by locating the project's canonical credentials or connection source (e.g., appsettings.json, .env, docker-compose, compose.yaml, secrets/config files, or deployment docs), and ask the user/dev to clarify the source of truth when ambiguous.
 ---
 
 # DB Truth Check
 
 ## Overview
 
-skill นี้มีไว้กันการเดา schema หรือ hallu เรื่องข้อมูลจริงในฐานข้อมูลของทุกโปรเจกต์ ไม่จำกัดเฉพาะ .NET หรือ SQL Server  
-เมื่อสงสัยว่า DB จริงมี table/column อะไร, ความสัมพันธ์จริงเป็นอย่างไร, record จริงหน้าตาแบบไหน, หรือ config ใน code ชี้ไป DB ใด ให้ใช้ skill นี้เพื่อพิสูจน์จาก DB จริงแบบ read-only ก่อนตอบ ก่อนออกแบบ หรือก่อนเขียนโค้ด
+This skill prevents schema guessing and hallucinated database facts in any project, regardless of stack or database engine.
+Whenever you are unsure what tables or columns actually exist, how relationships are wired, what real records look like, or which database a project's config points to, use this skill to prove the facts from the live database (read-only) before answering, designing, or writing code.
 
-## ใช้เมื่อไร
+## When to Use
 
-ใช้ skill นี้ทันทีเมื่อมีสัญญาณแบบใดแบบหนึ่ง:
+Trigger this skill immediately when any of the following apply:
 
-- ไม่แน่ใจว่า DB จริงมี table/column/relationship ตามที่จำได้หรือไม่
-- ต้องยืนยันข้อมูลจริงก่อนแก้ bug หรือก่อนทำ data-driven feature
-- route, UI, report, API, migration, integration หรือ cron job พึ่งข้อมูลจาก DB และมีโอกาสตีความ schema ผิด
-- ชื่อ class/DAO/entity/model ในโค้ดอาจไม่ตรงกับข้อมูลจริงใน DB
-- ต้องเทียบว่าค่าที่หน้าเว็บหรือ API ส่งออกมานั้นมาจาก table ไหนหรือ row ไหน
-- มีหลาย environment และต้องเช็กว่าโปรเจกต์กำลังชี้ไป DB ตัวไหนกันแน่
-- เจอ logic ที่พึ่งค่า config/secret แต่ยังไม่แน่ใจว่า source of truth อยู่ไฟล์ไหน
+- You are uncertain whether the real database matches the table/column/relationship names you remember.
+- You need to verify real data before fixing a bug or building a data-driven feature.
+- A route, UI, report, API, migration, integration, or scheduled job depends on DB schema or values that could easily be misread.
+- Class, DAO, entity, or model names in code might diverge from actual database tables or columns.
+- You need to trace where a value rendered in the UI or returned by an API comes from in the database.
+- Multiple environments exist and you must verify which database the project actually targets.
+- Logic relies on config/secrets and the canonical source of truth is unclear.
 
-ไม่ต้องใช้ skill นี้ถ้า:
+Skip this skill if:
 
-- คำถามตอบได้จากโค้ดล้วน ๆ โดยไม่ขึ้นกับข้อมูลจริงใน DB
-- โปรเจกต์ใช้ data mock / in-memory / fixture อย่างเดียว และผู้ใช้ไม่ได้ต้องการดู DB จริง
+- The question can be answered purely from source code without depending on live DB schema or rows.
+- The project uses only mocks, in-memory data, or fixtures and the user does not need live DB verification.
 
-## หลักการสำคัญ
+## Core Principles
 
-- ห้ามเดา schema หรือข้อมูล ถ้ายังพิสูจน์จาก DB ไม่ได้
-- เริ่มจากหา source of truth ของ credentials หรือ connection source ในโปรเจกต์เสมอ
-- ใช้ query แบบ read-only เป็นค่าเริ่มต้น เช่น `SELECT`, ตรวจ schema, นับจำนวน, ดู sample rows
-- การกระทำใดที่เปลี่ยนข้อมูลหรือโครงสร้างฐานข้อมูล เช่น `UPDATE`, `DELETE`, `INSERT`, `ALTER`, `DROP`, หรือ `TRUNCATE` ต้องได้รับอนุญาตจากผู้ใช้ก่อน
-- เมื่อ schema/migrations ถูกเทียบกับ live DB ของ target เดิมใน session นี้แล้วและยังไม่มี deployment, migration, target change หรือหลักฐานขัดแย้ง ให้ reuse ผลนั้นสำหรับคำถาม schema ถัดไปแทนการ query ซ้ำ
-- ถ้ายังหา cred/source ไม่เจอ หรือมีหลายแหล่งที่ขัดกัน ให้ถามผู้ใช้หรือขอให้ dev ชี้ source of truth แทนการเดา
-- เมื่อรายงานผล ต้องบอกด้วยว่าอ้างอิงจาก DB ไหน, source ไหน, และใช้เครื่องมืออะไร
+- Never guess schema or live data when it has not been proven from the database.
+- Always locate the canonical source of truth for credentials and connection configuration in the project first.
+- Use read-only queries by default (`SELECT`, schema inspection, counts, narrow sample rows).
+- Any mutating statement (`UPDATE`, `DELETE`, `INSERT`, `ALTER`, `DROP`, `TRUNCATE`) requires explicit user authorization first.
+- Once schema/migrations have been verified against the same live target in the current session, reuse those findings for follow-up schema questions unless a deployment, migration, target switch, or conflicting evidence occurs.
+- If credentials/connection sources are missing or conflicting, stop and ask the user/dev to identify the canonical source instead of guessing.
+- Every report must state which database was checked, which config/credential source was used, and which tool ran the query.
 
 ## Workflow
 
-### Step 1: หา source of truth ของ credentials และ connection
+### Step 1: Locate the Canonical Connection and Credential Source
 
-เริ่มจากสำรวจไฟล์/จุดที่มักเก็บ credentials หรือ connection source:
+Start by inspecting common locations for credentials or connection configuration:
 
-- `appsettings.json`
-- `appsettings.*.json`
-- `.env`
-- `.env.local`
-- `.env.production`
-- `docker-compose.yml`
-- `docker-compose.yaml`
-- `compose.yml`
-- `compose.yaml`
+- `appsettings.json`, `appsettings.*.json`
+- `.env`, `.env.local`, `.env.production`
+- `docker-compose.yml`, `docker-compose.yaml`, `compose.yml`, `compose.yaml`
 - `secrets.*`
 - `.devcontainer/*`
-- `application.properties`
-- `application.yml`
+- `application.properties`, `application.yml`
 - `web.config`
 - `settings.py`
 - `config/*.json`
-- เอกสาร deploy / runbook / README / scripts ที่ inject env vars
+- Deployment docs, runbooks, READMEs, or scripts that inject environment variables
 
-สิ่งที่ต้องสรุปก่อน query เสมอ:
+Always summarize before querying:
 
-1. กำลังจะ query DB ตัวไหน
-2. credentials / connection source มาจากไฟล์หรือระบบไหน
-3. environment สมเหตุสมผลกับโจทย์หรือไม่
-4. มีจุดไหนยังไม่แน่ใจจนควรถาม dev หรือไม่
+1. Which database you are about to query.
+2. Which file or system supplies the credentials/connection source.
+3. Whether the environment matches the user's task.
+4. Whether any ambiguity remains that requires asking the user/dev first.
 
-ถ้ายัง trace ไม่ชัด:
+If tracing is unclear:
 
-- ถามผู้ใช้ตรง ๆ ว่า source of truth สำหรับ DB credentials อยู่ตรงไหน
-- หรือขอให้ dev ชี้ไฟล์/secret manager/compose service ที่ถูกต้อง
+- Ask the user directly where the source of truth for DB credentials lives.
+- Ask the developer to point out the correct config file, secret manager, or compose service.
 
-## Step 2: ระบุชนิดฐานข้อมูลก่อนเลือกเครื่องมือ
+### Step 2: Identify the Database Engine and Choose Native Tooling
 
-ก่อน query ให้แยกก่อนว่าเป็น DB อะไร:
+Identify the engine before choosing a client:
 
 - SQL Server
 - PostgreSQL
 - MySQL / MariaDB
 - SQLite
-- อื่น ๆ
+- Other
 
-เลือกเครื่องมือ native ที่ตรงชนิด DB เสมอ  
-สำหรับ SQL Server ใช้แนวทางด้านล่างได้เลย
+Always prefer native read-only tooling that matches the engine. For SQL Server, follow the options below.
 
-### SQL Server: ทางเลือก A `sqlcmd`
+#### SQL Server: Option A (`sqlcmd`)
 
-ใช้เมื่อเครื่องมี `sqlcmd` อยู่แล้ว
+Use when `sqlcmd` is already installed:
 
 ```powershell
-# โหลดรหัสผ่านจาก environment variable แทนการส่งผ่าน command-line argument (ห้าม echo ค่าออกหน้าจอ)
+# Load the password from an environment variable rather than passing it in CLI arguments (never echo secrets)
 $env:SQLCMDPASSWORD = "<loaded-from-secret-source>"
 sqlcmd -S "server,1433" -d "database_name" -U "user" -Q "SELECT TOP 5 * FROM dbo.SomeTable"
 ```
 
-### SQL Server: ทางเลือก B PowerShell `SqlServer` module
+#### SQL Server: Option B (PowerShell `SqlServer` module)
 
-ถ้าไม่มี `sqlcmd` ให้ใช้ `Invoke-Sqlcmd`
+If `sqlcmd` is unavailable, use `Invoke-Sqlcmd`.
 
-เช็ก module:
+Check whether the module is installed:
 
 ```powershell
 Get-Module -ListAvailable SqlServer
 ```
 
-ถ้ายังไม่มี ให้ขออนุญาตผู้ใช้ก่อนติดตั้ง:
+If missing, ask the user for permission before installing:
 
 ```powershell
 Install-Module SqlServer -Scope CurrentUser
 ```
 
-ตัวอย่าง:
+Example query:
 
 ```powershell
 Import-Module SqlServer
 
-# อ่าน connection string จาก environment variable หรือ secret source ที่ได้รับอนุญาต (ห้ามพิมพ์ค่าออก output)
+# Read the connection string from an environment variable or authorized secret source (never print it)
 $connectionString = $env:DB_CONNECTION
 
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -127,11 +119,9 @@ ORDER BY 1 DESC
 "@
 ```
 
-## Step 3: เลือกชนิดการพิสูจน์ให้ตรงโจทย์
+### Step 3: Run Targeted Read-Only Verification
 
-### ดูว่ามี table/column จริงไหม
-
-สำหรับ SQL Server:
+#### Check whether tables and columns exist (SQL Server example)
 
 ```powershell
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -142,7 +132,7 @@ ORDER BY ORDINAL_POSITION
 "@
 ```
 
-### ดูความสัมพันธ์เบื้องต้นผ่าน foreign keys
+#### Inspect foreign-key relationships
 
 ```powershell
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -161,7 +151,7 @@ ORDER BY tp.name, fk.name
 "@
 ```
 
-### ดู sample rows เพื่อยืนยันข้อมูลจริง
+#### Inspect narrow sample rows
 
 ```powershell
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -171,7 +161,7 @@ ORDER BY 1
 "@
 ```
 
-### เช็กจำนวนข้อมูลจริง
+#### Check row counts
 
 ```powershell
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -180,9 +170,9 @@ FROM dbo.SomeTable
 "@
 ```
 
-### ไล่หาว่า value ที่ระบบใช้มาจากไหน
+#### Trace where a specific application value comes from
 
-เริ่มจากคำค้นแคบ ๆ แล้วค่อยขยาย:
+Start with a narrow filter and widen only as needed:
 
 ```powershell
 Invoke-Sqlcmd -ConnectionString $connectionString -Query @"
@@ -193,135 +183,72 @@ ORDER BY 1
 "@
 ```
 
-## Step 4: ถ้า source หรือ cred ไม่ชัด ให้หยุดถาม
+### Step 4: Stop and Ask When the Source Is Ambiguous
 
-ให้ถามผู้ใช้หรือ dev ทันทีเมื่อ:
+Ask the user or developer immediately when:
 
-- เจอหลาย connection string แล้วไม่รู้ตัวไหน active
-- ตัวแอปดึง cred จาก secret manager ภายนอก แต่ repo ไม่มีค่า
-- มี `.env` หรือ compose หลายไฟล์และไม่รู้ว่าตัวไหนใช้จริง
-- มี placeholder password / template config แต่ไม่มีค่าจริง
-- มีทั้ง local DB และ remote DB แต่โจทย์ไม่ชัดว่าต้องพิสูจน์ตัวไหน
+- Multiple connection strings exist and it is unclear which one is active.
+- The app reads credentials from an external secret manager not present in the repo.
+- Multiple `.env` or compose files exist with unclear precedence.
+- Only placeholder passwords or template configs exist without real values.
+- Both local and remote databases exist and the target environment is unspecified.
 
-ตัวอย่างคำถามที่ดี:
+Example clarifying question:
 
-`ตอนนี้ผมเจอทั้ง appsettings.json และ docker-compose.yml ที่ชี้คนละ DB กัน ถ้าจะเช็กข้อมูลจริง ขอให้คุณชี้ source of truth ของ environment ที่ต้องการก่อนครับ`
+> I found both `appsettings.json` and `docker-compose.yml` pointing to different databases. Before querying live data, please confirm which environment is the source of truth.
 
-## Step 5: รายงานผลอย่างมีที่มา
+### Step 5: Report Findings with Provenance
 
-เมื่อใช้ skill นี้แล้ว คำตอบควรบอกอย่างน้อย:
+Every report should state at minimum:
 
-- ใช้ DB ตัวไหน
-- connection/config มาจากไฟล์หรือระบบไหน
-- ใช้เครื่องมืออะไร
-- query ประเภทไหน
-- สิ่งที่พิสูจน์ได้จริงจาก DB
-- สิ่งที่ยังไม่พิสูจน์และไม่ควรเดา
+- Which database was checked.
+- Which config file or system provided the connection details.
+- Which tool ran the query.
+- What type of read-only query was executed.
+- What was proven directly from the database.
+- What remains unproven and should not be assumed.
 
-ตัวอย่างสรุปที่ดี:
+Example summary:
 
-`ผมเช็กจาก SQL Server ผ่าน connection string ที่ได้จาก appsettings.json แบบ read-only แล้ว พบว่า SomeTable มีคอลัมน์ StatusCode แต่ไม่มี StatusLabel ดังนั้นถ้าจะอ้างอิงสถานะจาก DB จริงควรใช้ StatusCode ไม่ควรเดาว่ามี StatusLabel`
+> Checked SQL Server read-only using the connection source from `appsettings.json` via `Invoke-Sqlcmd`. Confirmed that `SomeTable` has `StatusCode` and does not have `StatusLabel`, so status logic must reference `StatusCode` instead of assuming `StatusLabel`.
 
-## ตัวอย่างการใช้งานจริง
+## Practical Scenarios
 
-### เคส 1: สงสัยว่า schema ใน DB ไม่ตรงกับที่โค้ดสื่อ
+### Case 1: Suspected schema mismatch between code and database
 
-คำขอจากผู้ใช้:
+- **User request:** "Why does the order page fail on save? It looks like `ORDER_STATUS` cannot be found."
+- **Approach:** Locate the DB connection source, verify the table exists, check whether column `ORDER_STATUS` exists, and report the actual column names without guessing.
+- **Expected conclusion:** "Verified against the live DB: `Orders` has no `ORDER_STATUS` column; it has `StatusCode`. The bug is a column-name mismatch in code."
 
-`ช่วยดูให้หน่อยว่าทำไมหน้า order fail ตอน save เหมือนจะหา ORDER_STATUS ไม่เจอ`
+### Case 2: Tracing an unexpected UI label back to its table
 
-วิธีใช้ skill:
+- **User request:** "Where does the label `Premium Set` on the product list come from?"
+- **Approach:** Search the most likely tables first with a narrow filter, then inspect metadata and sample rows if needed.
+- **Expected conclusion:** "Read-only search found `Premium Set` in `ProductLabels.LabelName`, not `Products.Name`, indicating it comes from the label mapping table."
 
-- หา source of truth ของ DB credentials จากไฟล์ config หรือ env
-- เช็กก่อนว่า table ที่เกี่ยวข้องมีจริงไหม
-- ตรวจว่ามีคอลัมน์ `ORDER_STATUS` จริงหรือไม่
-- ถ้าไม่มี ให้รายงานจาก DB จริง ไม่เดาว่าชื่อคอลัมน์ควรเป็นอะไร
+### Case 3: Conflicting connection sources
 
-ผลลัพธ์ที่คาด:
+- **User request:** "Check the real DB to see if this product exists."
+- **Observed:** `appsettings.json`, `.env.production`, and `docker-compose.yml` each point to different hosts.
+- **Approach:** Stop, report the conflict, and ask the user/dev to identify the canonical target before querying.
 
-`ผมเช็กจาก DB จริงแล้ว table Orders ไม่มีคอลัมน์ ORDER_STATUS แต่มี StatusCode ดังนั้น bug นี้น่าจะมาจากโค้ดอ้างชื่อคอลัมน์ผิด ไม่ใช่จากข้อมูลใน DB`
+### Case 4: Pre-migration schema verification
 
-### เคส 2: หน้าเว็บแสดง label แปลกและอยากรู้ว่ามาจาก table ไหน
+- **User request:** "I want to add this migration, but I am not sure if the live table already matches the model."
+- **Approach:** Inspect live metadata views, compare against the model/migration plan, state exact matches and gaps, and never assume the target environment equals local without proof.
 
-คำขอจากผู้ใช้:
+### Case 5: Route or API depending on unverified flags
 
-`คำว่า Premium Set บนหน้า product list มาจากไหน ช่วยดูว่าอยู่ table ไหน`
+- **User request:** "Build a sitemap generator that includes only published blog posts."
+- **Approach:** Do not assume a `Published` boolean column exists; inspect schema and sample rows first, then filter by the actual column and observed status values (for example `BLOG_STATUS` with values `A`/`I`).
 
-วิธีใช้ skill:
+## Safety Boundaries
 
-- ค้นหา keyword ใน table ที่น่าจะเกี่ยวก่อน
-- ถ้ายังไม่เจอ ค่อยขยายไป metadata + sample rows
-- สรุปจาก query จริงว่าเจอใน table ไหน/column ไหน หรือยังไม่เจอ
-
-ผลลัพธ์ที่คาด:
-
-`ผมค้นจาก DB จริงแบบ read-only แล้วเจอคำว่า Premium Set อยู่ใน ProductLabels.LabelName ไม่ได้อยู่ใน Products.Name ดังนั้นตัว label นี้น่าจะมาจากตาราง label mapping`
-
-### เคส 3: มีหลาย connection source แล้วไม่รู้ตัวไหน active
-
-คำขอจากผู้ใช้:
-
-`ช่วยเช็ก DB จริงหน่อยว่ามี product นี้ไหม`
-
-สิ่งที่พบ:
-
-- เจอทั้ง `appsettings.json`
-- เจอ `.env.production`
-- เจอ `docker-compose.yml`
-- ทั้งสามจุดชี้คนละ host
-
-วิธีใช้ skill:
-
-- หยุดก่อน
-- สรุปให้ผู้ใช้เห็นว่าตอนนี้มีหลาย source ที่ขัดกัน
-- ขอให้ dev หรือผู้ใช้ชี้ source of truth
-
-คำตอบที่ควรใช้:
-
-`ตอนนี้ผมเจอทั้ง appsettings, .env และ docker-compose ที่ชี้คนละ DB กัน ถ้าจะเช็กข้อมูลจริงโดยไม่เสี่ยงดูผิดฐาน ขอให้คุณชี้ก่อนว่าระบบที่ต้องการตรวจใช้ source ไหนเป็นหลักครับ`
-
-### เคส 4: ต้องเช็กก่อนทำ migration หรือ data patch
-
-คำขอจากผู้ใช้:
-
-`จะเพิ่ม migration นี้ แต่ไม่แน่ใจว่า table ใน DB จริงตอนนี้หน้าตาเหมือน model หรือยัง`
-
-วิธีใช้ skill:
-
-- เช็ก schema จริงจาก metadata views
-- เทียบกับ model หรือ migration plan
-- ระบุให้ชัดว่าอะไรตรง อะไรไม่ตรง
-- ห้ามเดาว่า environment ที่จะ migrate คือ DB เดียวกับ local ถ้ายังไม่ได้พิสูจน์
-
-ผลลัพธ์ที่คาด:
-
-`ผมเช็ก schema ใน DB เป้าหมายแล้ว พบว่าตารางมีคอลัมน์ CustomerCode อยู่แล้ว แต่ยังไม่มี index ตามที่ migration จะเพิ่ม ดังนั้น migration นี้เป็นการเพิ่ม index ไม่ใช่เพิ่มคอลัมน์ใหม่`
-
-### เคส 5: route หรือ API พึ่งข้อมูลที่ยังไม่แน่ใจว่ามีจริง
-
-คำขอจากผู้ใช้:
-
-`ช่วยทำ sitemap generator ให้ดึงเฉพาะ blog ที่ publish แล้ว`
-
-วิธีใช้ skill:
-
-- อย่าเดาว่ามีคอลัมน์ `Published` หรือ `Status`
-- query ดู schema และ sample rows ของตาราง blog ก่อน
-- ค่อยสรุปว่าควร filter ด้วย field ไหน
-
-ผลลัพธ์ที่คาด:
-
-`ผมเช็กจาก DB จริงแล้ว table blog ไม่มีคอลัมน์ Published แต่มี BLOG_STATUS และค่าที่พบคือ A/I ดังนั้นถ้าจะดึงเฉพาะรายการที่เผยแพร่ ควร filter ตาม BLOG_STATUS ไม่ควรเดาว่ามี Published flag`
-
-## ขอบเขตความปลอดภัย
-
-- ใช้เฉพาะ query แบบอ่านอย่างเดียว
-- ถ้าจำเป็นต้องดูข้อมูลตัวอย่าง ให้ใช้ `TOP`, `COUNT`, metadata views หรือ schema tables
-- ระวังข้อมูลส่วนบุคคลและข้อมูลธุรกิจอ่อนไหว อย่าคัดลอกข้อมูลจำนวนมากโดยไม่จำเป็น
-- ถ้าจะโชว์ผลลัพธ์ต่อผู้ใช้ ให้สรุปเชิงโครงสร้างก่อน และยก sample เท่าที่จำเป็น
+- Run read-only queries only.
+- Use `TOP`, `LIMIT`, `COUNT(*)`, and metadata/schema views rather than dumping full tables.
+- Protect PII and sensitive business data; do not copy large record sets unnecessarily.
+- Summarize structurally first and include only the minimum sample data needed.
 
 ## Reference
 
-ดู checklist การหาแหล่ง credentials และแนวทาง query เพิ่มเติมที่:
-
-- `references/db-access-discovery.md`
+See [references/db-access-discovery.md](references/db-access-discovery.md) for connection discovery patterns, engine tooling order, and reporting templates.

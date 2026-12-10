@@ -1,98 +1,98 @@
-# UI/UX Acceptance Checklist — Thai Enterprise Admin / CRUD
+# UI/UX Acceptance Checklist: Enterprise Admin / CRUD
 
-> **Owner Acceptance Standard:** ใช้คู่กับ [SKILL.md](SKILL.md). เมื่อสร้างหรือ review หน้า CRUD ให้โหลด checklist นี้โดยอัตโนมัติ แล้วใช้ทุกข้อในหมวดที่เกี่ยวข้องเป็น Acceptance. Agent ห้ามตัดข้อเอง; conflict ต้องส่งให้ owner ตัดสิน. ทุก `[x]` ต้องแนบ evidence (path/line, ชื่อเทส, screenshot, หรือผลคำสั่ง).
+> **Owner Acceptance Standard:** Pair with [SKILL.md](SKILL.md). Whenever creating or reviewing CRUD screens, load this checklist automatically and apply every item in the relevant sections as acceptance criteria. Agents may not drop items unilaterally; escalate conflicts to the owner. Every `[x]` must attach evidence (file path/line, test name, screenshot, or command output).
 
-## List page
-- [ ] มี Search section ด้านบน (ดูหมวด Search / Filter bar) ทำงานจริง
-- [ ] pagination เป็น **เลขหน้าเรียงกัน** (ไม่ใช่แค่ ก่อนหน้า/ถัดไป)
-- [ ] เลือก **จำนวนต่อหน้าได้ (เริ่มต้น 10)** — ตัวเลือก 10/20/50
-- [ ] แสดง **จำนวนรวม + ช่วง** ("1–10 จาก N")
-- [ ] แต่ละแถวมี row actions **ดู / แก้ไข / ลบ(หรือปิดใช้งาน)** — ไม่ต้องเข้าหน้าดูก่อนถึงแก้ได้
-- [ ] **ชื่อ/หัวข้อในแถวคลิกไปหน้า "ดู" ได้** (เป็นลิงก์)
-- [ ] action ที่ไม่มีสิทธิ์ถูก **ซ่อน/disable** (ไม่ใช่กดแล้ว error)
-- [ ] ไม่มีข้อมูล → empty state + CTA (ไม่ใช่ตารางเปล่า)
-- [ ] สถานะ filter/หน้า/ขนาดหน้า แชร์/ย้อนกลับได้ (เช่น ใน URL)
-- [ ] sort ทำฝั่งเซิร์ฟเวอร์ด้วย whitelist; URL เก็บ field/direction และ header แสดงทิศทาง
-- [ ] แถวคู่/คี่และ hover เห็นชัด; status/date/action กว้างพอดี และ actions ชิดขวาอยู่แถวเดียวเมื่อพื้นที่พอ
-- [ ] จำนวนต่อหน้าอยู่กับ pagination; popup เปิดได้โดยไม่ถูกขอบ container/viewport ตัด
-- [ ] row selection แสดงเฉพาะเมื่อ backend capability เปิดให้ resource ที่มี batch operation จริง; ไม่มี UI toggle เปิดโหมดเอง
+## List Page
+- [ ] Top Search / Filter section exists (see Search / Filter Bar) and works end-to-end
+- [ ] Pagination is **numbered** (not just Previous/Next)
+- [ ] **Page size selector** defaults to **10** with 10 / 20 / 50 options
+- [ ] Displays **total count and visible range** (e.g., "1-10 of N")
+- [ ] Each row has **View / Edit / Delete (or Deactivate)** actions without forcing users into View first
+- [ ] **Row title/name links to the View page**
+- [ ] Unauthorized actions are **hidden or disabled** (not failing on click)
+- [ ] No data shows an **empty state + CTA** (never a blank table)
+- [ ] Filter, page, and page size state is shareable/back-navigable (e.g., in URL)
+- [ ] Server-side sorting uses a field whitelist; URL persists sort field/direction and header shows active direction
+- [ ] Zebra rows and hover states are clear; status/date/action columns fit content and right-aligned actions stay on one line when space allows
+- [ ] Page-size selector is grouped with pagination and its popup is never clipped by container or viewport edges
+- [ ] Row selection checkboxes render only when backend capability confirms a real batch operation; no user-facing toggle to enable batch mode
 
-## Search / Filter bar
-- [ ] ระบุ strategy เป็น **auto-apply** หรือ **explicit-submit** พร้อมหลักฐาน complexity / volume / query cost / latency; หน้าในเมนูเดียวกันสม่ำเสมอหรือมี exception ที่พิสูจน์ได้
-- [ ] Auto-apply: ช่องข้อความ debounce, finite select commit/coalesce โดยไม่ยิง request รัว และ effective filter ทุกครั้งกลับหน้า 1
-- [ ] Explicit-submit: draft ไม่เปลี่ยน URL/query จนกด **"ค้นหา"** หรือ Enter; submit แล้วกลับหน้า 1
-- [ ] มีปุ่ม **"รีเซ็ต"** — ล้างทุกช่อง + กลับหน้า 1
-- [ ] **ทุกตัวกรองมี label** (ไม่พึ่ง placeholder อย่างเดียว)
-- [ ] ช่องข้อความเป็น **กลุ่ม input มีปุ่ม ✕ ล้างเฉพาะช่อง**; clear ใช้ commit semantics ตาม strategy และ Reset commit การล้างทั้งหมดทันที
-- [ ] เมื่อ effective filter เปลี่ยน → กลับหน้า 1
-- [ ] URL เก็บ sort และ filter หลายค่า; semantics แบบ AND/OR ถูกกำหนดตาม domain
-- [ ] Explicit-submit วางปุ่มค้นหา/รีเซ็ตชิดขวาและอยู่ row เดียวกับ input เมื่อพื้นที่พอ; auto-apply ไม่แสดงปุ่มค้นหาที่ไม่มีหน้าที่
+## Search / Filter Bar
+- [ ] Strategy is explicitly declared as **auto-apply** or **explicit-submit** with complexity/volume/query-cost/latency evidence; pages in the same menu stay consistent or document a verified exception
+- [ ] Auto-apply: text inputs debounce, finite selects commit/coalesce without request storms, and effective filter changes reset to page 1
+- [ ] Explicit-submit: drafts do not mutate URL/query until clicking **"Search"** or pressing Enter; submission resets to page 1
+- [ ] **"Reset"** button clears all fields and returns to page 1
+- [ ] **Every filter has a visible label** (not placeholder-only)
+- [ ] Text search inputs include an inline **`✕` clear button**; clearing follows the strategy's commit semantics, and Reset commits immediately
+- [ ] Changing effective filters resets to page 1
+- [ ] URL stores sort and multi-value filters; AND/OR semantics match domain rules
+- [ ] Explicit-submit right-aligns Search/Reset on the input row when space permits; auto-apply omits non-functional Search buttons
 
-## View page (ดู)
-- [ ] รายละเอียด **อ่านอย่างเดียว** (ไม่มีฟอร์มแก้ไขฟิลด์หลักบนหน้านี้)
-- [ ] ส่วนจัดการ sub-resource แยกชัด มี **เพิ่ม(เลือก)/ลบ(ยืนยัน)/แจ้งผล**
-- [ ] header มีปุ่ม **แก้ไข / ลบ(ปิดใช้งาน) / กลับ**
-- [ ] ลบ/ปิดใช้งานบน header เปิด **กล่องยืนยัน**
+## View Page
+- [ ] Details are **read-only** (no inline form editing primary fields)
+- [ ] Sub-resource management is clearly separated with **Add (selector) / Remove (confirmation) / Feedback**
+- [ ] Header includes **Edit / Delete (Deactivate) / Back**
+- [ ] Header Delete/Deactivate opens a **confirmation dialog**
 
-## Edit page (แก้ไข)
-- [ ] **ฟอร์มอย่างเดียว** + ปุ่ม **บันทึก / ยกเลิก** เท่านั้น (ไม่มีปุ่ม action อื่น)
-- [ ] edit จาก list บันทึก/ยกเลิกแล้วกลับ list URL เดิมครบ search/filter/sort/page/page size; direct edit กลับ view เว้นแต่ project contract ที่อนุมัติระบุอย่างอื่น
-- [ ] create ทั้ง success/cancel destination ถูกบันทึกเป็น project contract ที่ owner อนุมัติและทดสอบ (เช่น view หรือ list หน้า 1 reset filter)
+## Edit Page
+- [ ] **Form only** + **Save / Cancel** buttons (no unrelated actions)
+- [ ] Edit entered from List returns to the exact List URL (search/filter/sort/page/page size) on Save/Cancel; direct Edit returns to View unless an approved project contract specifies otherwise
+- [ ] Create success/cancel destinations follow a documented, owner-approved project contract and are tested
 
-## Form (ทุกฟอร์ม)
-- [ ] คืน state ให้ UI + error ใต้ช่อง; **ไม่โยน exception เพื่อ validation**
-- [ ] **คงค่าที่กรอกเมื่อ error**
-- [ ] validation/business error คืน state ที่ UI แสดงได้ (รายช่อง / ทั้งฟอร์ม / สำเร็จ)
-- [ ] รหัส error ภายในถูก map เป็นข้อความไทยก่อนแสดง UI
-- [ ] อ้างถึง entity ด้วย **select/combobox ไม่ใช่พิมพ์ ID**
-- [ ] ช่อง required มีเครื่องหมายบ่งชี้
-- [ ] **disable submit ขณะ pending** + ข้อความ "กำลังบันทึก…"; Enter = submit
-- [ ] สำเร็จหลังเปลี่ยนหน้ามี flash จริง หรือระบุ fallback ชัด — ไม่ claim แจ้งผลลอย ๆ
-- [ ] field error ไม่ทำให้ input/control ข้างเคียงเสียแนว
-- [ ] visible select/combobox/date/datetime ใช้ design-system component; native control มีเหตุผลที่บันทึกไว้ (ยกเว้น hidden input)
+## Form (All Forms)
+- [ ] Returns structured UI state with inline field errors; **never throws unhandled exceptions for validation**
+- [ ] **Preserves entered values on error**
+- [ ] Validation and business errors return UI-displayable state (field-level / form-level / success)
+- [ ] Internal error codes are mapped to clear end-user messages before reaching the UI
+- [ ] Related entities use **select/combobox**, never raw ID text entry
+- [ ] Required fields are clearly marked
+- [ ] **Submit button disables while pending** with pending copy ("Saving..."); Enter submits
+- [ ] Post-redirect success feedback uses a real flash mechanism or documented fallback (never claimed without implementation)
+- [ ] Inline field errors do not misalign adjacent controls
+- [ ] Visible select/combobox/date/datetime inputs use design-system components; any native control has a recorded rationale (hidden inputs exempt)
 
-## Error handling
-- [ ] field error แสดงใต้ field
-- [ ] form error แสดงเหนือฟอร์ม
-- [ ] error ของ action ในแถวแสดงในกล่องใกล้ action
-- [ ] permission action ถูกซ่อน/disable ก่อน; หลุดแล้วจัดการตาม policy (ไม่อนุญาต / ไม่พบ / redirect)
-- [ ] production system error ไม่แสดง stack/รหัสภายในต่อผู้ใช้
-- [ ] ส่งฟอร์มแบบไม่มี state กลับ ใช้เฉพาะเมื่อไม่มี validation/business error ที่ผู้ใช้ต้องแก้ในหน้าเดิม
+## Error Handling
+- [ ] Field errors render beneath their respective fields
+- [ ] Form-level errors render above the form
+- [ ] Row-action errors render near the action with recovery guidance
+- [ ] Permission-gated actions are hidden/disabled proactively; direct hits follow policy (403 / 404 / redirect)
+- [ ] Production system errors never expose stack traces or internal codes to users
+- [ ] Stateless form submission is used only when no validation/business errors need in-place user correction
 
-## Dialog / Destructive
-- [ ] เปิดกล่องยืนยันก่อนทำลาย (ไม่กดทีเดียวหาย)
-- [ ] **ระบุชื่อ entity** + ผลลัพธ์ภาษาคน; ปุ่มยืนยันเป็นคำกริยา ("ลบผู้ใช้")
-- [ ] **ไม่มีข้อความเทคนิค/หลังบ้าน** (soft-delete, audit, revision, status code) ใน UI
-- [ ] action สำคัญ disable ขณะ pending และมีแจ้งสำเร็จ/ล้มเหลว
-- [ ] action สำคัญตรวจ permission ฝั่งเซิร์ฟเวอร์ และบันทึกประวัติตามกฎโปรเจกต์เมื่อ mutation สำเร็จ
+## Dialog / Destructive Actions
+- [ ] Opens confirmation dialog before destructive execution (never single-click irreversible)
+- [ ] **Names the specific entity** + plain-language consequence; confirm button uses a concrete verb ("Delete user")
+- [ ] **No backend/technical jargon** (soft-delete, audit, revision, status code) in UI copy
+- [ ] High-impact actions disable while pending and report success/failure
+- [ ] High-impact actions enforce server-side authorization and log history per project policy on success
 
 ## States & Feedback
-- [ ] **กำลังโหลด** มี spinner/skeleton/"กำลังโหลด…" ทุกหน้า/ส่วนที่ดึงข้อมูล
-- [ ] **error** มีแจ้งผลที่บอกสาเหตุพอเข้าใจ (ไม่เงียบ)
-- [ ] **สำเร็จ** แสดง toast/flash และบอกว่าอะไรสำเร็จ เช่น "บันทึกผู้ใช้สำเร็จ"
-- [ ] ทุก list/ส่วนว่าง → empty state
-- [ ] ค้นแล้วไม่เจอ แยกจากรายการว่าง และมีทางล้างตัวกรอง
-- [ ] action ล้มเหลวไม่เงียบ และไม่เด้งหน้า error เต็มจอสำหรับ error ที่ผู้ใช้แก้ได้
+- [ ] **Loading** shows spinner/skeleton/loading text on every page or async section
+- [ ] **Error** reports an understandable cause (never silent)
+- [ ] **Success** displays toast/flash naming what succeeded (e.g., "User saved")
+- [ ] Every empty list or section renders an empty state
+- [ ] No-results search state is distinct from a truly empty list and offers a way to clear filters
+- [ ] Failed actions never fail silently and never bounce user-fixable errors to a full-page error screen
 
-## Test minimum (ฟอร์มสำคัญ / flow หลัก)
-- [ ] invalid submit: ค่าที่กรอกยังอยู่ + แสดง field errors
-- [ ] success path สร้าง/อัปเดตข้อมูลจริง
-- [ ] business/duplicate แสดงข้อความในฟอร์มหรือกล่องใกล้ action
-- [ ] ทดสอบสิทธิ์: ปุ่มถูกซ่อน/disable หรือถูกปฏิเสธ
-- [ ] ถ้ารอบงานสั่งทดสอบเบราว์เซอร์: flow หลักไม่เด้งหน้า error เต็มจอจาก validation
+## Minimum Tests (Core Forms / Primary Flows)
+- [ ] Invalid submit preserves values and renders field errors
+- [ ] Success path persists real creation/update
+- [ ] Business/duplicate error renders inline in the form or near the action
+- [ ] Permission test verifies unauthorized buttons are hidden/disabled or rejected
+- [ ] When browser tests are requested: primary flows never hit a full-page error screen on validation failures
 
-## Microcopy & a11y
-- [ ] ภาษาไทย end-user; **ไม่มีข้อความ dev/internal/ID ดิบ** หลุดออกจอ
-- [ ] วันที่เป็น **พ.ศ.** อ่านง่าย
-- [ ] label ผูกช่องกรอก; ปุ่มไอคอนอย่างเดียวมีข้อความสำหรับ screen reader; focus เห็นชัด
-- [ ] loading/success/error ที่เปลี่ยนแบบ dynamic ประกาศผ่าน live region, `role="status"`/`role="alert"` หรือกลไกเทียบเท่า
-- [ ] **องค์ประกอบคลิกได้ทุกจุดมี `cursor-pointer`** — รวม `<button>`, row action, menu/select item, tab, checkbox/switch label ที่คลิกได้; ห้ามปล่อยตาม default ของ browser (`<button>` = arrow) หรือ default ของ component library (shadcn-vue/Radix `DropdownMenuItem`, `SelectItem` ฯลฯ ใช้ `cursor-default` ตาม semantic ของ Radix เอง) ต้อง override เป็น `cursor-pointer` ทุกจุดที่คลิกจริง; ปุ่มทำลายใช้สไตล์ destructive
-- [ ] ยึด sizing/tokens ตาม design system ของโปรเจกต์
+## Microcopy & Accessibility (a11y)
+- [ ] End-user copy in the product's target language; **no dev/internal text or raw IDs** exposed
+- [ ] Dates formatted for the target locale in human-readable form (never raw ISO timestamps)
+- [ ] Labels bound to inputs; icon-only buttons have screen-reader text; focus states are clearly visible
+- [ ] Dynamic loading/success/error states announce via live regions (`role="status"` / `role="alert"` or equivalent)
+- [ ] **Every clickable element uses `cursor-pointer`** (including `<button>`, row actions, menu/select items, tabs, clickable checkbox/switch labels; override browser and Radix/shadcn `cursor-default`); destructive buttons use destructive styling
+- [ ] Sizing and tokens follow the project's design system
 
-## Cloneability & named-reference parity
-- [ ] แยก UI primitive, shared business-model component และ page-specific composition ถูกชั้น
-- [ ] ไม่มี thin entity wrapper รอบ shared behavior หากไม่มี behavior ใหม่
-- [ ] style/layout ซ้ำรวมเป็น semantic class; structure/state/behavior ซ้ำรวมเป็น reusable component
-- [ ] ระบุ reference identity/revision และแนบ inventory ที่พิสูจน์ว่าได้ตรวจ complete relevant tree/code/docs/ADR ใน scope
-- [ ] parity matrix อยู่ในเอกสาร tracked และจัดทุก contractเป็น adopt / stack-native substitute / explicitly excluded or superseded พร้อม evidence; substitute มี test oracle เทียบ intent เดิม
-- [ ] เมื่อ reference revision/decision เปลี่ยน แถวที่ได้รับผลถูก invalidate และ review ใหม่; ไม่มี gap ที่ไม่จัดประเภท
+## Cloneability & Named-Reference Parity
+- [ ] UI primitives, shared business-model components, and page-specific compositions are cleanly layered
+- [ ] No thin entity wrappers around shared behavior without genuinely new behavior
+- [ ] Repeated styles/layouts consolidate into semantic classes; repeated structure/state/behavior consolidates into reusable components
+- [ ] Reference identity/revision is pinned with an inventory proving complete relevant tree/code/docs/ADR inspection
+- [ ] Tracked parity matrix classifies every contract as `adopt`, `stack-native substitute`, or `explicitly excluded/superseded` with evidence; substitutes pass an equivalent behavioral test oracle
+- [ ] When reference revision or approved decisions change, affected rows are invalidated and re-reviewed; no unclassified gaps remain
