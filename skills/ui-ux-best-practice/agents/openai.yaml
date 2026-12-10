@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI/UX Best Practice"
+  short_description: "Owner acceptance standard for every CRUD/admin screen"
+  default_prompt: "Use $ui-ux-best-practice whenever building or reviewing a CRUD/admin screen, and load every relevant section of its CHECKLIST.md as acceptance criteria."

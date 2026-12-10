@@ -1,0 +1,48 @@
+# agent-skills
+
+A curated collection of reusable Agent Skills (`SKILL.md`) for software engineering, database verification, UI/UX standards, testing, SDLC orchestration, deployment, and documentation workflows.
+
+## Installation
+
+Install individual skills or the full collection using your agent's skill loader or by referencing `skills/<skill-name>` from this repository:
+
+```bash
+# Example using skills CLI
+npx skills add rakphao/agent-skills
+```
+
+## Included Skills (19)
+
+| Skill | Language | Summary |
+|---|---|---|
+| `action-log-design` | EN | Design and review audit trails and operational action logs by purpose, sensitivity, retention, and growth |
+| `db-lookup-table-contracts` | EN | Audit database lookup/reference tables that drive application behavior |
+| `db-truth-check` | TH / EN | Verify real database schema, relationships, and live rows before coding or answering |
+| `deploy-laravel-server` | EN | Safely deploy and verify Laravel apps on self-managed Linux servers (including subfolder installs) |
+| `html-presentation` | EN | Create offline-capable interactive HTML slide decks with keyboard controls and PDF export |
+| `moving-work` | EN | Create a clean resumable repository handoff when moving between sessions or machines |
+| `open-folder` | EN | Open or reveal local folders/files in OS file managers (Explorer, Finder, Files) |
+| `open-in-editor` | EN | Open existing files, folders, or workspaces in VS Code, VSCodium, or Cursor |
+| `operate-agentic-sdlc` | EN | Operate resumable multi-agent SDLC runs with deterministic-first routing, checkpoints, and verified closeout |
+| `playwright-ui-e2e` | EN | Author, debug, and run repository-owned Playwright E2E and visual-regression tests |
+| `powershell-compatible` | EN | Prevent Windows PowerShell (`pwsh`) quoting, path, redirection, and exit-code pitfalls |
+| `production-incident-remediation` | EN | Safely investigate and remediate live production security incidents with reversible steps |
+| `reconcile-doc` | EN | Reconcile stale project documentation against current code, schema, config, and decisions |
+| `reconcile-doc-and-ship-work` | TH | Run full project doc reconciliation followed by safe commit and push (`reconcile-doc` + `ship-work`) |
+| `risk-based-testing` | EN | Select verification depth (strict RED-GREEN, tracer bullets, or direct checks) by failure risk |
+| `route-sdlc-reviews` | EN | Route proportionate independent SDLC reviews by artifact, risk, and capability |
+| `ship-work` | EN | Safely verify, reconcile docs if needed, commit, and push completed work |
+| `ui-ux-best-practice` | TH / EN | Owner acceptance checklist and standards for Thai enterprise admin/CRUD interfaces |
+| `worktree-closeout` | EN | Safely reconcile and close Git (and optional Orca) worktrees |
+
+## Optional External Companions
+
+Some skills can optionally integrate with external skills when installed in your runtime (none are required to use this repository standalone):
+
+- `handoff` and `code-review` (for example from `mattpocock/skills`) for `moving-work` and `route-sdlc-reviews`
+- `frontend-design` for non-CRUD / open-ended visual design alongside `ui-ux-best-practice`
+- Orca CLI for the optional Orca section in `worktree-closeout`
+
+## License
+
+MIT License. See [LICENSE](LICENSE).

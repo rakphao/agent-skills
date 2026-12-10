@@ -1,0 +1,4 @@
+interface:
+  display_name: "Route SDLC Reviews"
+  short_description: "Route risk-based reviews in efficient batches"
+  default_prompt: "Use $route-sdlc-reviews to decide whether review is due and select one independent final reviewer for the stable artifact."

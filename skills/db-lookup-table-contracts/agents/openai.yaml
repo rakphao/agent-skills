@@ -1,0 +1,4 @@
+interface:
+  display_name: "DB Lookup Table Contracts"
+  short_description: "Audit lookup rows that drive application behavior"
+  default_prompt: "Use $db-lookup-table-contracts to audit behavior-dependent lookup tables and propose a safe contract and migration."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DB Truth Check"
+  short_description: "Verify real DB schema and data safely"
+  default_prompt: "Use $db-truth-check to verify the real DB schema or data before making assumptions, starting from the project's actual credential sources."

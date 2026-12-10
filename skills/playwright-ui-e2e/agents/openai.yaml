@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playwright UI + E2E"
+  short_description: "Repo-owned Playwright tests with cost and safety gates"
+  default_prompt: "Use $playwright-ui-e2e for this repository's Playwright tests, config, fixtures, traces, screenshots, or visual-regression workflow. Follow the developer's browser preference; otherwise prefer connected Chrome/native browser for one-off interaction."

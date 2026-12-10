@@ -1,0 +1,4 @@
+interface:
+  display_name: "Operate Agentic SDLC"
+  short_description: "Route and recover resumable agentic SDLC work"
+  default_prompt: "Use $operate-agentic-sdlc to run this goal with deterministic-first routing, bounded workers, and durable recovery."

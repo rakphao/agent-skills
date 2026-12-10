@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Laravel Server"
+  short_description: "Deploy Laravel safely to self-managed Linux servers"
+  default_prompt: "Plan and, once authorized, deploy this Laravel application to its configured self-managed server and verify the live release."
