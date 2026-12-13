@@ -132,6 +132,12 @@ the provider runtime. When a run requires a specific model or reasoning effort:
 3. Keep the task undispatched until the observed identity matches the
    requirement; on mismatch, replace the terminal.
 
+## Recover Launch Adapters Before Switching Providers
+
+Distinguish an orchestration launch-flag rejection from provider unavailability. An unsupported model/effort flag or stale agent adapter does not prove that the requested provider or model cannot execute. Inspect the installed provider CLI's current help and the orchestrator's supported manual-launch path, then attempt one bounded supported invocation of the same requested model. Verify effective provider, model, and effort separately from returned session metadata or the provider-rendered runtime before dispatching business work. Record adapter failures separately from authentication, quota, and inference failures; apply the owner's fallback policy to the proven failure layer.
+
+Honor the requested execution surface. When the owner requires visible Orca tabs, create and verify that tab before running even a model probe; a background one-shot call does not satisfy that requirement. If an existing provider session is still generating after its client terminal closes, inspect and reattach that same session before starting replacement work. Keep the orchestrator's custody/liveness state and the provider session's actual activity distinct, and reconcile task bookkeeping after recovering a completed report.
+
 ## Prove Interactive Prompt Submission
 
 For an interactive agent terminal such as Claude Code, distinguish text insertion from prompt submission:
@@ -144,6 +150,8 @@ For an interactive agent terminal such as Claude Code, distinguish text insertio
 ## Monitor Progress, Not Noise
 
 Monitor at a cadence proportional to expected task duration. A heartbeat proves liveness, not progress.
+
+At dispatch, record the next progress-check deadline for every outstanding worker. While supervising urgent parallel work, inspect each outstanding worker at least once per minute unless its task packet sets a justified longer interval. Check transcript/activity and changed artifacts, not only mail. Before answering a status request, refresh the affected worker state and evidence; after a result arrives, inspect it and assign the next action or record its blocker before waiting again. Do not let unrelated documentation work suspend monitoring. Never report an ended probe, accepted input, or blocked bootstrap as a running worker.
 
 For each running task, distinguish:
 

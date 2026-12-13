@@ -90,6 +90,10 @@ Map actual models to these tiers in the run contract. Do not hardcode today's mo
 
 Use the single model inventory and evidence-based selection policy in `operate-agentic-sdlc` (Route Deterministically First). Match reviewer capability to risk; registry preferences are defaults, not fixed author/reviewer model pairs. Preserve user choice and reviewer independence. Provider and exact rendered model must be verified separately before claiming identity. A Supervisor or decision-authority pass never satisfies reviewer independence.
 
+An owner-prioritized reviewer remains the first route when its orchestration adapter rejects launch flags. Diagnose that adapter and try a bounded provider-supported launch of the same model before declaring the provider unavailable. Keep adapter, authentication, quota, and inference evidence separate; use the owner's sequential fallback only after the applicable route is proven unusable. Do not spend on additional reviewers merely to work around an unexamined launcher limitation. Respect a required visible session surface for probes and reviews alike.
+
+The Supervisor must monitor the selected reviewer through meaningful progress and result settlement, including visible provider-session activity when orchestration status is stale. A finished review with blocking findings requires a recorded remediation owner and next check, or an explicit external/human blocker. Receiving a report alone does not finish supervision of the finding loop.
+
 ## Build the Review Packet
 
 Send a reviewer a self-contained packet containing:
