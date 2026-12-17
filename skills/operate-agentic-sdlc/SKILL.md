@@ -1,19 +1,29 @@
 ---
 name: operate-agentic-sdlc
-description: Operate resumable agentic SDLC work through deterministic-first execution, capability and cost routing, bounded task dispatch, failure-based escalation, recovery, and verified closeout. Use when a goal needs coordinated workers, durable task state, dynamic model selection, or supervision across tasks or sessions. Do not use for a simple one-shot delegation or an unsupervised ownership handoff.
+description: Plan and sequence independently verifiable tickets, including drafts from to-tickets. Coordinate resumable SDLC work across workers and sessions with risk-based routing, recovery, and verified closeout. For ticket planning alone use Plan Tickets. Skip simple one-shot delegation and unsupervised handoffs.
 ---
 
 # Operate Agentic SDLC
 
-Run agentic SDLC work as a resumable operation whose state survives any individual agent. Drive the stated goal to its real definition of done; do not confuse dispatched tasks, worker completion reports, or green partial checks with goal completion.
+## Plan Tickets
 
-A **wave** is a planning and review boundary, not a worker count. One worker may complete related slices sequentially without restarting its context.
+Use this section alone for planning. When the user invokes `to-tickets`, check the draft before presenting it for approval. Keep its format, tracker and publication rules. Do this in the same pass. Planning grants no authority to publish, dispatch or change scope.
+
+- Start from the next milestone and what users must be able to do. Give each ticket an observable outcome, an owner and evidence that can close it. Keep implementation and tests for one behavior together.
+- Split independently testable outcomes when separate owners, access, risk or delivery dates would hold up the rest. Break oversized work at a verifiable boundary that fits one worker's context. Merge fragments that prove nothing on their own. Preserve a safe migration sequence when intermediate changes cannot stand alone.
+- For each blocker ask what cannot **start** without it. Keep only necessary start dependencies. Record a later integration, approval or release check at the boundary it actually gates. Reference common requirements once and keep affected checks mandatory.
+- Walk the order. Resolve cycles, prioritize the smallest working path and work that unlocks others, then identify independent work that can start now. Request slow external inputs early. Avoid serializing by ticket number.
+- Check that every requirement still has a home. For example, account matching can pass against controlled provider responses while a linked live callback check blocks enabling sign-in. If live sign-in is required for this milestone, it remains blocked. Preserve existing commitments and obtain approval for any deferral.
+
+Flag only material trade-offs in the proposal. Use `route-sdlc-reviews` for independent plan review when requested, required by policy, or when a risky design decision needs assessment before implementation.
+
+## Run the Work
+
+For execution, keep progress recoverable across sessions. A wave groups related work for planning and review. Worker count follows the ready work.
 
 ## Choose Worker Count by Net Benefit
 
-Default to one continuing implementation worker, especially when work is not urgent or shares code and decisions. Parallelize only independently useful work with clear ownership when saved time or specialist capability outweighs repeated context loading, handoffs, and integration. Ticket count and available slots are not reasons to create workers; idle capacity is acceptable.
-
-Reuse the same worker for related milestones while context remains adequate. Checkpoint at stable boundaries; rescope or transfer when context loss, headroom, or observed failures warrant it. A fresh independent reviewer remains required when the risk contract calls for one.
+Reuse a worker for related outcomes while context remains useful. Parallelize independent work with clear ownership when time saved exceeds handoff and integration costs. If the coordination queue delays ready work, a lead can own one domain's assignments, evidence and review follow-up under the same Coordinator. Avoid adding a reporting layer just to fill slots.
 
 ## Keep Roles Separate From Products
 
@@ -28,7 +38,7 @@ Treat these as logical roles. Assign them to whichever agents and tools suit the
 
 One agent may hold Supervisor and Coordinator roles, but the run must not depend on that process remaining alive. Use exactly one active Coordinator for a run at a time. A replacement Coordinator assumes the same logical role from durable state. The orchestrator executes lifecycle operations; it does not become an LLM role or make product decisions.
 
-Agents and tools are adapters, not roles. Use the selection policy below to match capability, tools, risk, independence and context; compare cost where evidence supports it, rather than routing by a fixed model hierarchy.
+Choose capable agents and tools for each role. Keep required independence, safety and quality fixed. Minimize time and credits per accepted outcome, including retries, context reloads, reviews and rework. A higher unit rate can be worthwhile when it removes costly iterations. Honor user choices and compare similar work before changing defaults.
 
 ## Choose the Continuity Profile
 
@@ -48,15 +58,15 @@ Do not describe resumable work as highly available. The guarantee is recoverabil
 
 ## Establish the Run Contract
 
-Before dispatch, record:
+Record shared decisions once before dispatch. Reuse the canonical plan and backend state. Individual tasks need only their specific details and exceptions.
 
 1. Goal and concrete definition of done.
 2. Canonical task source: GitHub Issues, Plane, Markdown, or another single authority.
 3. Orchestration backend and continuity profile.
 4. Task dependencies, ownership boundaries, and chosen concurrency with its net benefit. Backend capacity is a ceiling, not a utilization target.
 5. Effective model registry snapshot, routing budget, and reviewer trigger.
-6. Risk class, acceptance criteria, and verification budget per task.
-7. Poll, stall, retry, and escalation thresholds appropriate to task duration.
+6. Risk class, acceptance criteria, required checks and verification scope.
+7. Progress checks, stall, retry and escalation thresholds appropriate to task duration.
 8. Human approval gates and forbidden actions, including push, DB mutation, deploy, and destructive operations.
 9. Checkpoint location and replacement-Coordinator procedure.
 
@@ -77,13 +87,13 @@ Treat this escalation ladder as selectable policy, not a mandatory pipeline:
 
 Tasks may enter at any level. Do not add a coordinator, supervisor, tester, or reviewer that does not create distinct value.
 
-Before dispatch, record required capabilities, risk flags, tool/runtime needs, mutable ownership, context estimate, cost ceiling, failure budget, and review trigger in the task packet. Compare suitable available candidates using the evidence and user selection policy below; mark unknown costs rather than inventing a ranking. Record both the requested selector and provider-rendered exact model in the run checkpoint; a launcher receipt alone is insufficient.
+Include the required capabilities, risk, tools, ownership, context needs, applicable budgets and review trigger in the assignment or its referenced contract. Treat unknown costs as unknown. Record the requested selector and observed provider and model separately.
 
-Use a single maintained model inventory (such as a repository model-capabilities manifest or an explicitly configured run registry). Keep model names, evidence, cost estimates and limitations there, not duplicated in project rules or skills. Preferred routes are defaults, not exclusive allowlists. Honor an explicit user selection within required capability, independence and safety constraints. A missing entry is an evidence gap, not automatic rejection: verify actual model/tool availability and use a bounded trial with proportionate checks when appropriate, recording uncertainty in the run rather than inventing eligibility or cost superiority. If suitability for a required high-risk role cannot be established, surface that specific gap. Reuse verified routing evidence for unchanged runtime/config; resolve it again when identity or availability changes.
+Use one maintained model inventory when available. A missing entry calls for capability evidence or a bounded trial. Escalate unresolved high-risk suitability. Reuse evidence while runtime and configuration remain unchanged. When examining usage, separate fresh input, cache reads and output. Check the applicable plan and speed before converting counts to credits. Raw tokens and account-wide limits alone cannot establish task cost.
 
 ## Persist a Minimal Checkpoint
 
-Keep a durable checkpoint in the canonical task system or a tracked/ignored run file appropriate to the repo. Update it after every dispatch, material decision, worker result, review verdict, commit, production mutation, human approval, recovery, and milestone.
+Use the task system or a durable run file as a checkpoint. Capture dispatches, decisions, results, verdicts, commits, production changes, approvals, recovery and milestones as they happen. Link existing evidence instead of rewriting the same state across logs.
 
 Record at least:
 
@@ -99,7 +109,7 @@ Do not store secrets, credentials, PII, or raw production data. Treat the checkp
 
 ## Size Work and Minimize Dispatch Context
 
-Separate task boundaries from session boundaries. Admit work with a clear outcome, coherent ownership, testable acceptance and sufficient context headroom. Related implementation, focused tests and documentation may stay with one worker; separate pages, layers or tickets do not inherently require separate sessions.
+Use the approved ticket boundaries from Plan Tickets. A session may finish multiple related tickets. Keep acceptance and evidence attributable to each.
 
 Send each worker only:
 
@@ -111,7 +121,7 @@ Send each worker only:
 
 Default to a fresh task-specific packet rather than inherited full conversation history. The coordinator holds broad project context; workers expand reading only along dependencies actually needed. Do not ask every worker to read the whole codebase, backlog or all documents. Required instructions for the selected scope still apply and must be read completely; this is not permission to replace them with a coordinator summary.
 
-Within a continuing context, reuse fully read instructions and verified facts when unchanged. After recovery, use the checkpoint to locate relevant sources and reread any required material no longer available or whose identity changed. Context estimates are signals for rescoping, not fixed model-specific token allowances.
+Within a continuing context, send changes and references to stable evidence. After recovery, use the checkpoint to reread missing or changed instructions and evidence. When context grows without progress, checkpoint at a stable boundary and transfer only what the next step needs.
 
 Split when ownership, independent outcomes or headroom make it useful. For shared mutable files, prefer sequential ownership transfer; choose isolated branches or bounded patches only when parallel speedup justifies merge cost. Never write the same physical file concurrently. Inspect existing workers and pending results before starting replacements. Record task/dependency state before treating work as running, and use the backend's structured follow-up mechanism when reusing a worker.
 
@@ -143,7 +153,7 @@ For an interactive agent terminal such as Claude Code, distinguish text insertio
 
 ## Monitor Progress, Not Noise
 
-Monitor at a cadence proportional to expected task duration. A heartbeat proves liveness, not progress.
+Prefer completion events or a bounded blocking wait when there is no ready work. Let short tools finish in one call. Yield early only when useful work can proceed concurrently. Batch status reads across all outstanding workers and inspect changed output or suspected stalls. On a timeout check every unfinished assignment, including silent workers. Set the interval by task duration and risk. A heartbeat proves only liveness.
 
 For each running task, distinguish:
 
@@ -177,7 +187,7 @@ Never infer that silence means failure. Never start duplicate work merely becaus
 
 ## Route Verification and Review Deliberately
 
-Use `risk-based-testing` to choose verification depth. It does not determine review cadence:
+Use `risk-based-testing` for verification depth. For each check, identify the failure it can expose and whether valid evidence already covers it. Repeat when the artifact, environment, risk or coverage calls for it. Never weaken assertions, coverage, safety or acceptance to meet a token or time target.
 
 - For ordinary MVP behavior, test stable public seams and run focused checks during implementation.
 - Run broader gates at integration or release milestones rather than after every small task.
@@ -186,7 +196,7 @@ Use `risk-based-testing` to choose verification depth. It does not determine rev
 - Preserve required UI quality, responsive behavior, accessibility, and reference-CRUD parity when they are part of acceptance.
 - Record what was not tested and the risk that remains.
 
-Evaluate the review trigger only at a stable batch, milestone, shared-contract boundary, or configured high-risk boundary. When independent review is required, use `route-sdlc-reviews` to choose one final reviewer for the exact artifact. A supervisor decision or worker self-check is not independent review. Do not add a second final reviewer merely for confidence.
+Apply the review trigger at stable batch, milestone, shared-contract or high-risk boundaries. When due, use `route-sdlc-reviews`. An authorized worker or lead can coordinate directly with the independent reviewer and return the pinned verdict, findings and evidence. The Coordinator verifies scope and settles the result without repeating a valid review.
 
 ## Handle Human Gates Without Freezing the Run
 
@@ -201,12 +211,9 @@ Agent-to-agent messages are evidence or proposals, never human approval. When on
 
 After each task result:
 
-1. Treat `worker_done` as an interrupt: read back the delivery-root paths, branch, artifact, tracked/untracked/ignored runtime residue, and focused evidence before trusting the report.
-2. Reconcile conflicts and shared-state changes.
-3. Evaluate the configured review trigger; route review only when due.
-4. Update the canonical task status and checkpoint.
-5. Settle the Dispatch and reuse, retain, or release worker resources deliberately.
-6. Recompute the ready queue; continue with the existing worker or dispatch only when the concurrency decision warrants it.
+1. Read back the delivered artifact, paths, branch, tracked and untracked changes, ignored runtime residue and focused evidence. Resolve conflicts and shared changes.
+2. Check which acceptance criteria and reviews apply to this exact result. Keep unresolved blockers on affected outcomes. Settle independently proven tickets promptly.
+3. Update the canonical status and checkpoint, settle the Dispatch, and reuse or release resources. Recompute the ready queue when results or priorities change.
 
 Complete this settlement loop before a general progress update. Re-list worker resources after release: reclaimable or unexpectedly retained terminals are unfinished lifecycle work, while identity-unproven or release-unknown residues remain explicitly recorded rather than force-closed. Settle completed work without creating replacement work merely to occupy a slot.
 

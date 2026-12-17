@@ -1,15 +1,21 @@
 ---
 name: route-sdlc-reviews
-description: Route proportionate independent SDLC review by artifact, risk, capability, independence, and stable batch boundary. Use when a run or milestone requires deciding whether review is due, selecting its single final reviewer, preparing a review packet, or closing blocking findings. Do not invoke merely because an implementation task or local commit finished.
+description: Decide when independent SDLC review is due, who can review a stable artifact and how to close findings. Use for requested or required plan reviews, material design risks, implementation batches and release gates. Ordinary ticket drafting and routine commits do not trigger formal review.
 ---
 
 # Route SDLC Reviews
 
-Design the route by which work becomes trustworthy. Treat a review procedure (such as an optional `code-review` skill when installed) as one selectable method inside a larger review topology, not as the topology itself.
+Use a review procedure such as `code-review` when it fits the evidence needed. Keep the decision to request independent review separate from routine planning and testing.
+
+## Decide Whether a Plan Needs Review
+
+Leave ordinary sizing, sequencing and dependency checks to the planner. When the user or policy requires review, or a decision could lock in an unsafe dependency, pin the relevant draft and ask an independent reviewer a specific question. For example, can a migration retire the old data path before all readers move?
+
+Check only the relevant assumptions, missing acceptance evidence, ordering and recovery. Identify the decision or dependent work at risk. Allow unaffected work to proceed. Plan approval covers the design alone. Implementation and release still need their own applicable evidence.
 
 ## Establish the Review Contract
 
-Record these choices for the run or milestone:
+Reuse the run or milestone contract. Record missing decisions once.
 
 1. Goal, definition of done, and canonical task/spec sources.
 2. Exact artifact unit: commit, diff, tree, build, migration set, schema, runtime deployment, or evidence bundle.
@@ -20,7 +26,7 @@ Record these choices for the run or milestone:
 7. Verification budget and explicitly deferred hardening.
 8. Human approval gates that review cannot grant.
 
-Keep routing configurable. Map current models to reviewer capability classes in the run contract and your team's maintained model-capability registry. Select one independent final reviewer for one stable artifact; procedures or evidence sources may be multiple, but they do not justify a chain of final reviewers.
+Assign one independent final reviewer to each coherent artifact. An authorized worker or domain lead may request review, fix findings and return for a decision directly. Preserve the reviewer's original verdict and evidence for the Coordinator to verify at settlement. Escalate unresolved risk, scope changes and authority decisions. Routing a request never confers approval rights.
 
 ## Separate Review Levels
 
@@ -40,8 +46,8 @@ Default cadence:
 1. Use focused verification while implementation is moving; do not open formal review per endpoint, slice, local commit, or worker cycle.
 2. When policy requires review, pin one coherent stable artifact and select one independent final reviewer.
 3. Review a high-risk artifact or shared contract at its stable boundary when delaying it could contaminate dependent work.
-4. Re-review only a blocking remediation that materially changes executable behavior, security, schema, migration, or public contract covered by the prior verdict.
-5. Treat docs, progress, format, and metadata-only deltas that do not alter executable or generated runtime artifacts through semantic diff or parser evidence, without opening a new formal review.
+4. Reopen the affected review when a change, new risk or missing evidence invalidates its conclusion. Include interactions with shared dependencies.
+5. For documentation, formatting or metadata changes, use a semantic diff or parser check when behavior, requirements, generated artifacts and security remain unchanged.
 
 Create a batch around a meaningful boundary, such as one workflow, schema slice, UI surface family, import stage, or release milestone. A good batch:
 
@@ -51,7 +57,7 @@ Create a batch around a meaningful boundary, such as one workflow, schema slice,
 - is large enough to expose integration effects;
 - is not being mutated while review is in progress.
 
-Split a batch when it mixes unrelated domains, exceeds reviewer context, has different risk/authority needs, or would hide which task caused a finding. Do not wait until the entire project is one unreviewable diff.
+Split batches when unrelated domains, different authority or risk, or excessive context would obscure a finding's impact. Map evidence to affected tickets. A shared release check can cover many tickets without becoming a repeated prerequisite for every independent outcome.
 
 ## Trigger Review by Risk
 
@@ -73,22 +79,12 @@ Choose by capability and independence before price or brand:
 1. Match the review domain and required reasoning depth.
 2. Exclude any session that authored the implementation, binding decision, or supervisor conclusion under review.
 3. Match context capacity and runtime/tool access to the batch.
-4. Use the lowest-cost eligible routine reviewer for ordinary coherent artifacts.
+4. Honor the user's reviewer and fallback order among qualified independent reviewers. Where the choice is open, weigh time and cost to a reliable verdict, including retries and rework.
 5. Use a high-risk reviewer for security, authority, migration, reconciliation, financial, data-loss, or cross-cutting release artifacts.
 6. Use a browser/vision-capable reviewer for visual or interaction acceptance, in a fresh independent session when that model also participated in implementation or testing.
-7. Choose the high-risk reviewer directly when risk requires it; do not run a routine reviewer first merely for confidence.
-8. Respect the owner's explicit routing override.
+7. Choose the required capability directly. Avoid a preliminary review that adds no distinct evidence.
 
-Reviewer tiers may be expressed as capability classes rather than product names, for example:
-
-- routine implementation reviewer;
-- strong independent Spec/Standards reviewer;
-- domain specialist;
-- final integration and release-readiness reviewer.
-
-Map actual models to these tiers in the run contract. Do not hardcode today's model availability into the reusable skill.
-
-Use the single model inventory and evidence-based selection policy in `operate-agentic-sdlc` (Route Deterministically First). Match reviewer capability to risk; registry preferences are defaults, not fixed author/reviewer model pairs. Preserve user choice and reviewer independence. Provider and exact rendered model must be verified separately before claiming identity. A Supervisor or decision-authority pass never satisfies reviewer independence.
+Use the run's model inventory and selection policy from `operate-agentic-sdlc` when available. Verify provider and exact rendered model separately before claiming identity. A Supervisor or decision-authority pass never satisfies reviewer independence.
 
 ## Build the Review Packet
 
@@ -103,7 +99,7 @@ Send a reviewer a self-contained packet containing:
 - known human gates and owner-approved deferrals;
 - requested output format, severity model, and word/time budget.
 
-Start with relevant changed paths, applicable contracts and acceptance evidence, not the entire project history or a request to read all documents. Expand only where dependencies or risks require it. For an initial independent review, do not lead the reviewer with the worker's conclusion. Worker notes may be supplied as untrusted context or omitted when the reviewer can inspect the artifact directly. For a re-review, include the exact prior findings and changed artifact, keeping the review scoped to affected behavior.
+Send references to the relevant contracts, changed paths and evidence. Let the reviewer inspect the pinned artifact and expand along dependencies. Keep the initial assessment independent of the author's conclusion. For follow-up, supply the original finding, the delta since review, affected contracts and fresh evidence.
 
 Never send secrets, credentials, PII, or uncontrolled production data in a review packet.
 
@@ -131,7 +127,7 @@ Require each finding to state:
 
 Keep Spec and Standards findings distinguishable. Do not erase disagreement by averaging reviewer opinions or reranking without evidence. A coordinator may deduplicate identical findings, but must preserve materially different reasoning.
 
-Reject findings that invent requirements, contradict an owner-approved deferral, or demand disproportionate hardening without showing an accepted risk contract. Record the reason for rejection rather than silently dropping the finding.
+Classify a finding as blocking when it prevents acceptance, violates a required safeguard or leaves a material risk unresolved. State exactly which outcomes depend on it. Track optional improvements separately. Explain rejected or deferred findings and retain any required approval. Never defer a required check just to close a ticket.
 
 ## Close the Finding Loop
 
@@ -140,15 +136,14 @@ For each accepted finding:
 1. Assign an owner and target batch.
 2. Fix within the original scope or escalate a product decision.
 3. Produce proportionate focused evidence.
-4. Re-review the affected seam only when the remediation materially invalidated its verdict.
-5. Invalidate only review evidence materially affected by the change.
-6. Update the durable run checkpoint and canonical task source.
+4. Confirm the resolution with the required evidence. When an independent verdict was invalidated, return the affected behavior and dependencies to the designated reviewer. Preserve unaffected results with their original identity.
+5. Update the canonical task and checkpoint with the reviewer’s verdict, remaining blockers and evidence. Settle unaffected tickets when their own criteria pass. Keep shared and release gates open until proven.
 
-Do not repeatedly send unchanged work through review. Do not mark a finding resolved based only on the worker's assertion.
+Avoid resubmitting an unchanged artifact without new evidence. A worker assertion alone cannot close a finding.
 
 ## Run the Required Final Review
 
-Pin the combined artifact and review across task boundaries. Confirm:
+When a combined review is required, pin the integrated artifact and check the following across task boundaries.
 
 - every accepted capability is implemented, explicitly deferred, or rejected by the owner;
 - shared models, routes, schema, UI, docs, and runtime behavior agree;
@@ -158,7 +153,7 @@ Pin the combined artifact and review across task boundaries. Confirm:
 - open risks and human decisions are visible;
 - task completion actually composes into goal completion.
 
-The final reviewer should reuse trustworthy exact-artifact evidence rather than rerun every task check without reason. Rerun evidence when identity changed, coverage is missing, the prior reviewer lacked independence, or the integration itself creates new risk. Do not follow a completed routine review with a high-risk review unless new evidence changes the risk class; when that happens, invalidate the routine verdict and use the high-risk reviewer as the single final verdict for the new artifact.
+Reuse trustworthy evidence after checking that its inputs, coverage, environment and independence still apply to the integrated artifact. Verify changed behavior and new interactions. Expand the scope when impact is uncertain or a required broader gate is due. If new evidence raises the risk class, supersede the affected verdict with the required high-risk review.
 
 ## Report the Review State
 
