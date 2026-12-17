@@ -19,11 +19,19 @@ Flag only material trade-offs in the proposal. Use `route-sdlc-reviews` for inde
 
 ## Run the Work
 
-For execution, keep progress recoverable across sessions. A wave groups related work for planning and review. Worker count follows the ready work.
+For execution, keep progress recoverable across sessions. Group related work for planning and review while allowing independent tasks to start as soon as they are ready.
 
-## Choose Worker Count by Net Benefit
+## Keep Ready Work Moving
 
-Reuse a worker for related outcomes while context remains useful. Parallelize independent work with clear ownership when time saved exceeds handoff and integration costs. If the coordination queue delays ready work, a lead can own one domain's assignments, evidence and review follow-up under the same Coordinator. Avoid adding a reporting layer just to fill slots.
+For authorized multi-worker execution, default to **8 active workers across the whole run**. Apply user changes immediately. A requested count replaces the target. A maximum alone caps it. When reducing concurrency, pause new starts and let existing work finish until capacity opens unless the user directs otherwise.
+
+Count confirmed workers making progress once across all groups. Track coordinators, independent reviewers, blocked workers and idle sessions separately. Reserve a slot for each pending launch until verified or resolved. Respect resource limits across all roles.
+
+1. At startup and after recovery, reconcile active assignments and pending results with the ready queue. Dispatch independent work up to the target. If the backend recommends small launch batches, verify each batch started and continue while capacity remains. Respect hard limits.
+2. Prepare the next assignments while workers run. On a result, blocker, priority change or freed slot, update the queue and start eligible work without waiting for the whole group or an unrelated review. Reuse available workers when useful. Scope exclusive access to the resources actually affected.
+3. Before waiting, check for ready work and available capacity. If below target, look for independent work or a bottleneck to resolve. When dependencies, contention, budget or limited useful work constrain parallelism, run fewer workers. Explain the constraint and when to reassess it in the next update. Never invent tasks to fill slots.
+
+When coordination delays ready work, delegate one domain's assignments, evidence and review follow-up to a lead under the same Coordinator and shared target.
 
 ## Keep Roles Separate From Products
 
@@ -63,7 +71,7 @@ Record shared decisions once before dispatch. Reuse the canonical plan and backe
 1. Goal and concrete definition of done.
 2. Canonical task source: GitHub Issues, Plane, Markdown, or another single authority.
 3. Orchestration backend and continuity profile.
-4. Task dependencies, ownership boundaries, and chosen concurrency with its net benefit. Backend capacity is a ceiling, not a utilization target.
+4. Task dependencies, ownership boundaries, worker target and any binding capacity limits.
 5. Effective model registry snapshot, routing budget, and reviewer trigger.
 6. Risk class, acceptance criteria, required checks and verification scope.
 7. Progress checks, stall, retry and escalation thresholds appropriate to task duration.
@@ -153,7 +161,7 @@ For an interactive agent terminal such as Claude Code, distinguish text insertio
 
 ## Monitor Progress, Not Noise
 
-Prefer completion events or a bounded blocking wait when there is no ready work. Let short tools finish in one call. Yield early only when useful work can proceed concurrently. Batch status reads across all outstanding workers and inspect changed output or suspected stalls. On a timeout check every unfinished assignment, including silent workers. Set the interval by task duration and risk. A heartbeat proves only liveness.
+Use the same scheduling checks in ordinary and persistent sessions. After dispatching ready work, use completion events with a bounded progress check or a timed wait. Set the interval by task duration and risk. On timeout, batch-check all unfinished assignments, including silent workers. Inspect changed output or suspected stalls and revisit the ready queue. A heartbeat proves only liveness. Let short tools finish in one call.
 
 For each running task, distinguish:
 
