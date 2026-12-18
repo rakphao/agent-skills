@@ -48,6 +48,14 @@ One agent may hold Supervisor and Coordinator roles, but the run must not depend
 
 Choose capable agents and tools for each role. Keep required independence, safety and quality fixed. Minimize time and credits per accepted outcome, including retries, context reloads, reviews and rework. A higher unit rate can be worthwhile when it removes costly iterations. Honor user choices and compare similar work before changing defaults.
 
+### Choose Between In-Runtime Swarm and Single Agent
+
+Multi-worker execution affects code quality as well as throughput:
+
+- **Prefer an in-runtime swarm** when work splits along clean file or module boundaries and a shared contract (schema, interfaces, design tokens, and isolated test DBs/ports per worker) is locked before dispatch. Separate worker contexts prevent context rot, remove cross-terminal handoff overhead, and allow deeper test and QA passes.
+- **Prefer a single agent** for small changes (1-3 files), tightly coupled core refactors where edits touch shared abstractions across the codebase, or open-ended debugging before a root cause is established.
+- **Keep final review independent across runtimes:** self-checks inside an authoring swarm improve hygiene but do not satisfy independent review. Send each coherent stable batch to a fresh reviewer outside the authoring session (preferring a distinct runtime or provider for high-risk batches) per `route-sdlc-reviews`.
+
 ## Choose the Continuity Profile
 
 Default to **resumable**:
