@@ -64,6 +64,7 @@ Common multi-layer: `ssh …`, `wsl -e bash -lc '…'`, `docker exec … sh -c '
 8. Call `python` / `dotnet` / `git` directly. Never name a local array **`$args`** (automatic variable) — use `$nativeArgs`. For multi-line or quote-heavy Python/Node snippets, write a script file in a gitignored workspace scratch folder (`.local/` or harness scratch) and run `python '<path>'` (or pipe a single-quoted here-string `@' ... '@ | python -`); never stuff multi-line code into `python -c "..."` inside PowerShell quotes.
 9. No `git reset --hard` / discard unless the user asked.
 10. Windows OpenSSH `ssh-keygen -N '""'` sets the passphrase to the two-character string `""`, not empty. For no passphrase use `-N ([string]::Empty)`. After generate, load the key with an empty/no password before treating it as unencrypted; `ssh-keygen` exit 0 is not proof.
+11. When launching background or dev-server child processes (`ng serve`, `dotnet run`, Playwright runners) via `Start-Process` or `ProcessStartInfo` on Windows, always pass `-NoNewWindow` (`CreateNoWindow = $true`) and redirect stdout/stderr (`-RedirectStandardOutput` / `-RedirectStandardError`) to log files. Never let child servers spawn foreground terminal windows (`DefTerm`) or inherit/corrupt an interactive agent's ConPTY console.
 
 Quick map (local only): `export A=1` → `$env:A='1'`; `rm -rf x` → `Remove-Item -LiteralPath 'x' -Recurse` **only after destructive checks below**; `$(pwd)` → `(Get-Location).Path`.
 Full table: [references/bash-map.md](references/bash-map.md).
@@ -117,6 +118,7 @@ $nativeArgs = @('status', '--short')
 - Assuming `-LiteralPath` exists on every path cmdlet (`New-Item` does not)
 - Retrying a missing-parameter error by guessing another switch
 - `ssh-keygen -N '""'` on Windows expecting an empty passphrase
+- `Start-Process` without `-NoNewWindow` or background child servers sharing an interactive agent's ConPTY without redirecting stdout/stderr
 
 ## Verify before send
 

@@ -55,6 +55,7 @@ Multi-worker execution affects code quality as well as throughput:
 - **Prefer an in-runtime swarm** when work splits along clean file or module boundaries and a shared contract (schema, interfaces, design tokens, and isolated test DBs/ports per worker) is locked before dispatch. Separate worker contexts prevent context rot, remove cross-terminal handoff overhead, and allow deeper test and QA passes.
 - **Prefer a single agent** for small changes (1-3 files), tightly coupled core refactors where edits touch shared abstractions across the codebase, or open-ended debugging before a root cause is established.
 - **Keep final review independent across runtimes:** self-checks inside an authoring swarm improve hygiene but do not satisfy independent review. Send each coherent stable batch to a fresh reviewer outside the authoring session (preferring a distinct runtime or provider for high-risk batches) per `route-sdlc-reviews`.
+- **Do not rely on PTY wake-ups when bridging an in-runtime swarm to external Orca dispatches:** TUI status-bar repaints or ConPTY stalls can cause Orca mail delivery to hold (`has not settled at its prompt`). Whenever a swarm Coordinator dispatches an external worker/reviewer through Orca, run `orca orchestration check --run <runId> --wait` as a background task (or a bounded `schedule` timer polling `worker-show`) so completion wakes the Coordinator directly without closing `/swarm` or blocking pipelined next-wave work.
 
 ## Choose the Continuity Profile
 
@@ -69,6 +70,14 @@ Use **auto-recovering** only when the run genuinely requires unattended restart:
 - Add an external watchdog that can detect Coordinator loss and start a replacement.
 - Add lease, generation, or fencing controls when needed to prevent two Coordinators from dispatching simultaneously.
 - Keep this extra machinery out of ordinary runs.
+- **Use Queue + External Watchdog instead of serial session relay chains for unattended/overnight runs:**
+  - Keep canonical ticket state, dependencies, and leases in durable Git/tracker storage, never in session RAM.
+  - Run the **External Watchdog/Monitor** outside the authoring `/swarm` on a distinct, lightweight, Orca-native runtime (e.g., a lightweight Codex model on a 10-15 min schedule, not the same TUI runtime it monitors).
+  - Restrict the External Monitor to **read-only code + SLA/recovery authority** (never edit code or spawn competing workers, preventing split-brain):
+    1. **Drain stalled completions:** If an external dispatch (`worker-show`) settled without Coordinator activity beyond threshold, wake or nudge the Coordinator.
+    2. **Recover frozen TUI/ConPTY via Wave Rotation:** If the Coordinator terminal is unresponsive (`lastOutputAt` stale or stdin non-echoing), fence it and launch a fresh Coordinator from the durable checkpoint rather than running one TUI session continuously for 12-24 hours.
+    3. **Audit concurrency utilization:** Compare active workers against `target = min(ready_non_overlapping_tickets, max_concurrency)`; when under-utilized without an active merge/migration gate, send a directive nudge to the Supervisor listing exact ready independent ticket IDs (without forcing parallel edits onto conflicting shared files).
+    4. **Quarantine and skip-on-block:** Enforce a bounded retry budget per ticket (e.g., 2-3 failed runs/rejections); isolate failing diffs on the ticket branch, mark `blocked` with evidence, pause only dependent children, and keep all independent DAG branches moving.
 
 Do not describe resumable work as highly available. The guarantee is recoverability unless external automation provides restart.
 
