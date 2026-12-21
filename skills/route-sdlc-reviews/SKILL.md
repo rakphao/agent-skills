@@ -131,6 +131,12 @@ Classify a finding as blocking when it prevents acceptance, violates a required 
 
 ## Close the Finding Loop
 
+To avoid turning the Supervisor into a message-relay bottleneck during multi-worker runs:
+
+- **Pre-review self-check (1 pass):** Before handing off to an independent reviewer, the author inspects their own `git diff` against the spec, removes stray debug artifacts, and runs focused tests/lint. This reduces ping-pong rounds while never substituting for blind review.
+- **Direct `Author <-> Reviewer` closed loop (max 2 rounds):** The Supervisor assigns one read-only Reviewer up front (authors never pick their own reviewer). Exchange findings by reference via a single file (e.g., `REVIEW.md`) grouped into blocking vs optional items. Cap direct fix-and-recheck rounds at 2; escalate unresolved blockers or disagreements to the Supervisor immediately.
+- **Pinned return evidence:** Only accept completion back to the Supervisor with (1) the final reviewed `commit SHA` (subsequent edits invalidate the verdict), (2) the Reviewer's own `PASS` verdict or `REVIEW.md`, and (3) test results for that exact commit. The Supervisor then runs the post-merge integration gate and triggers one final cross-runtime blind review for high-risk or stable batches.
+
 For each accepted finding:
 
 1. Assign an owner and target batch.
