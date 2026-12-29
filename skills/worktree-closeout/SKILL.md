@@ -23,6 +23,12 @@ Treat closeout as a delivery operation, not directory cleanup.
 
 ## Close Orca worktrees (optional, when using Orca)
 
+Before terminating any isolated worker workspace (including native swarm `share`/`branch` workspaces that delete on `kill`):
+
+- Land/merge or preserve unique commits on the delivery branch first.
+- Stop dev servers, watchers, and background processes inside the child worktree so OS file locks (especially on Windows) do not block removal.
+- When closing a child code repository worktree under a meta/docs repository, reconcile any pending meta-repo docs, status pointers, or submodule references as the final Coordinator step.
+
 For each fully reconciled child:
 
 1. Verify it is clean and its commits/runtime artifacts are accounted for.

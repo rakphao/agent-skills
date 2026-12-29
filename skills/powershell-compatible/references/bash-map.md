@@ -10,7 +10,8 @@ Do **not** apply this table to remote/inner bash payloads (ssh/wsl/docker).
 | `$(pwd)` | `(Get-Location).Path` |
 | `rm -rf x` | `Remove-Item -LiteralPath 'x' -Recurse` (after SKILL.md destructive checks) |
 | `cp -r` / `mv` | `Copy-Item` / `Move-Item` `-LiteralPath` (same checks if destructive) |
-| shell `grep` / `find` | `rg` if available; else `Select-String` / `Get-ChildItem -Recurse` |
+| shell `grep` / `find` | Dedicated search/file tools first; in shell: `Select-String` / `Get-ChildItem -Recurse` (use `rg` only after `Get-Command rg -ErrorAction SilentlyContinue`) |
+| multi-line `python -c "..."` | Write `.py` in `.local/` or scratch and run `python '<path>'` (or `@' ... '@ \| python -`) |
 | `2>&1 \| tee` | `$o = cmd 2>&1; $o` |
 | `source file` | `. .\file.ps1` |
 | unquoted path with spaces | `'D:\path with spaces'` |
