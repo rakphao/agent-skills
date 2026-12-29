@@ -31,3 +31,9 @@ A large script that scans, cleans, rotates credentials, and hardens the host can
 ### Scope remains explicit
 
 A request to investigate or secure one part of a system does not authorize unrelated authentication, firewall, database, or infrastructure changes. Ask before expanding scope when the expansion is not necessary to restore service or contain the active compromise.
+
+### EDR-safe investigation prevents self-inflicted outages
+
+Piping broad host-forensic scripts through `sudo -S bash -s` with account- and credential-hunting patterns (such as searching auth logs for `useradd`/`passwd`/`visudo` or sweeping shell histories and SSH keys) can trigger EDR auto-containment and isolate a live production host. Detect active EDR agents early, keep queries narrow to the affected service, use low-noise checks (`last`/`lastb`, file `stat` mtimes, IP-targeted queries, or EDR telemetry), and coordinate with security operators before broad host sweeps.
+
+The same caution applies to the operator workstation: spawning ICMP discovery (`ping`) or parallel multi-port sweeps from an AI/developer tool process against internal server networks can trigger workstation EDR auto-containment and sever operator connectivity. Use existing inventory, DNS, or narrow single-service checks instead.

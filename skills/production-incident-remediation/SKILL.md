@@ -76,6 +76,16 @@ Prioritize:
 - Identify provider console, control panel, or other out-of-band recovery access before a risky change.
 - Use the project's approved SSH transport with strict host-key verification, explicit timeouts, and redacted output.
 
+## Avoid triggering EDR auto-containment
+
+- Check early whether an EDR or security agent (such as CrowdStrike `falcon-sensor`, SentinelOne, Microsoft Defender, or Wazuh) is active on the host.
+- On hosts with active EDR, do not pipe multi-step forensic sweep scripts into `sudo -S bash -s` or combine credential/account-hunting signatures in one command (for example, `grep` patterns listing `useradd|usermod|passwd|chpasswd|visudo`, or bulk sweeps of `/etc/shadow`, `.bash_history`, `authorized_keys`, and `auth.log`).
+- Keep investigation commands narrow, service-specific, and proportional to the reported vector (for example, inspect the affected database or application logs first) rather than running broad host-wide sweeps by default.
+- Prefer low-noise equivalents over signature-heavy sweeps: use `last`/`lastb`, check `stat` mtimes on account and SSH key files instead of bulk-reading their contents, query `journalctl -u ssh` or search logs by the specific source IP, and rely on existing EDR/SOC telemetry for deep host-wide timelines when available.
+- Coordinate with SOC/security operators before running deep host-wide forensic checks on EDR-monitored production servers.
+- Remember that the operator's own workstation may also run an EDR agent: do not spawn ICMP host-discovery commands (`ping -n 1` / `ping -c 1` loops) or parallel multi-port TCP sweeps from AI-driven Python/shell scripts against internal server subnets, which can trigger C2/Host Discovery auto-containment on the workstation itself. Prefer inventory, DNS lookups, or single-target service checks (for example, one HTTP/HTTPS request) instead.
+- If a host abruptly stops responding to both ping and SSH during investigation while nearby hosts remain reachable, stop reconnecting immediately and treat EDR network containment as a prime suspect before taking further action.
+
 ## Make small reversible changes
 
 - Use one command or small script per remediation step.
@@ -107,6 +117,7 @@ Prioritize:
 [ ] Critical health-check URLs or commands are known
 [ ] High-impact changes have the least-cost sufficient recovery path
 [ ] Out-of-band access is known for risky work
+[ ] Active EDR/SOC containment risk checked before host-wide forensics
 [ ] Credential changes are necessary and explicitly in scope
 [ ] Each step is small and independently verifiable
 ```
