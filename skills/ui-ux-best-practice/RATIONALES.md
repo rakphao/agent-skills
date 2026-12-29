@@ -36,13 +36,20 @@ Treat filter interaction as a **surface contract**, not developer preference. Pa
 | "Browser Back should restore the previous page" | Navigation contracts must pass and validate return URLs/state intentionally; browser history does not guarantee save/redirect/direct-entry flows. |
 | "The new package works, so the substitute is complete" | Package health does not prove behavioral parity; a `stack-native substitute` must pass the same behavioral test oracle as the original intent. |
 | "The parity matrix passed earlier, reuse it" | When the reference revision or approved decisions change, affected rows expire and must be re-reviewed. |
-| "Build, typecheck, and unit tests passed, so no need to inspect the rendered page" | Passing builds never catch overflow, broken fonts, awkward Thai/locale line breaks, clipped modals, or stray controls. Always inspect rendered screenshots/DOM across target viewports before shipping. |
+| "Build, typecheck, and unit tests passed, so no need to inspect the rendered page" | These checks do not prove overflow, fonts, locale wrapping, or modal layout. Inspect affected visual/layout changes across target viewports; logic-only evidence must not be presented as visual proof. |
 | "Add a quick toggle/button on the TV/display screen so we can test it" | Read-only displays must stay 100% control-free; test and control actions belong on operator surfaces or test harnesses, never on public signage or broadcast screens. |
 | "Wrap every section in a rounded card so it looks neat" | Reflexive box-in-box cards create visual noise and waste viewport space, especially on mobile portals and 16:9 displays; pair with `gridgeist` and build hierarchy through typography, spacing, dividers, and bands first. |
 | "Each API endpoint passed unit tests, so user flow is covered" | Isolated endpoint tests miss single-role login redirects, hidden menus, cross-role filter collisions (one role mutating another role's `pending` list), and background check-ins blocking live stage buttons. Walk the real cross-role journey end-to-end. |
 | "Leave `gridgeist` to global rules; this skill only covers CRUD" | Rules can be edited or omitted per environment. Embedding the `gridgeist` companion pairing inside `ui-ux-best-practice` guarantees both visual craft and behavioral rigor fire together across projects. |
 
 ## Anti-Patterns
+
+- Checking a sidebar link while leaving dashboard/contextual links with different tab or shell behavior.
+- Treating a logo change as complete while favicon, tab title, or deployed cached assets still show the old brand.
+- Calling a scripted click path a blind test, or presenting an agent walkthrough as human usability research.
+- Reporting local tests as deployment or production browser verification without matching artifact/environment evidence.
+- Removing relevant stale-data or quotation-version checks in the name of smooth UX; preserve financial/authorization correctness and provide recovery.
+- Making one project's standalone/new-tab manual preference a universal layout rule.
 
 - Choosing auto-apply vs explicit-submit by per-page whim without cost/latency evidence or undocumented menu inconsistency.
 - List tables showing only "View" and blocking direct Edit/Delete.
@@ -58,7 +65,7 @@ Treat filter interaction as a **surface contract**, not developer preference. Pa
 - Creating thin `Delete*Dialog` wrappers that only swap text.
 - Mixing business-model components into UI primitives without clear layering.
 - Using a named reference repository without pinning its revision and maintaining a parity matrix.
-- Shipping or declaring UI work verified from build/typecheck/unit tests without inspecting rendered output on target viewports.
+- Declaring visual/layout work verified from build/typecheck/unit tests without inspecting rendered output on target viewports.
 - Placing interactive buttons, debug toggles, or admin links on read-only displays (TV/LED/kiosk), or leaking internal links/jargon onto end-user portals.
 - Wrapping every block in bordered rounded cards by reflex instead of intentional composition and typography.
 - Letting one role's intermediate check-in/confirmation overwrite a primary status that another role filters on, or blocking live critical triggers on unrelated background revisions.

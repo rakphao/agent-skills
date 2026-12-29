@@ -32,6 +32,10 @@ Keep ownership boundaries crisp so the two skills reinforce each other without c
 |---|---|
 | **`gridgeist`** | Visual direction, brand/CI fidelity, composition, hierarchy, anti-slop (avoiding reflexive box-in-box cards), typography, spacing rhythm, and responsive recomposition |
 | **`ui-ux-best-practice`** | Behavioral and operational contracts: CRUD/list/form mechanics, surface boundaries, cross-role workflows, error recovery, permissions, microcopy, rendered inspection, and end-to-end user-flow verification |
+| **`risk-based-testing`** | Verification depth and public test seams, when available |
+| **`playwright-ui-e2e`** | Repository-owned browser test execution and artifact/data safety, when applicable |
+
+For an application workflow reached through `gridgeist`, also apply this skill's behavioral acceptance criteria. Static brand work can remain with `gridgeist` alone. Companion routing never grants browser access, installs, production writes, or deployment authority.
 
 If `gridgeist` is not installed in the runtime, apply Section 10 and the Rendered Visual Inspection Gate in this skill directly (or pair with `frontend-design` when available).
 
@@ -173,8 +177,14 @@ Showing a success message after redirect requires a **real flash mechanism** (se
 - **Public / End-User Portals:** Show only copy, timestamps, and links relevant to the end user's task. Omit internal operator links, redundant system explanations (such as "no login required"), and internal snapshot timestamps; hide promotional banners during active search so results appear immediately.
 - **Hierarchy Before Boxes:** Establish structure with alignment, spacing, typography, full-width bands/ribbons, and subtle dividers first. Reserve bordered cards for genuinely distinct interactive containers instead of wrapping every block in rounded boxes by reflex.
 - **Verified Locale Typography & Line Wrapping:** Confirm target-language fonts (for example, Thai + Latin) load from verified/self-hosted sources without unintended fallback, and verify deliberate line breaks with zero clipping or overflow.
-- **Separate Operational Flags from Primary Workflow Status:** When multiple teams act on the same records (for example, stage/frontline check-in alongside a fulfillment/handover desk), store intermediate check flags separately from the primary filter status so one team's action never hides records from another team's filter.
-- **Zero-Block Live Critical Actions:** Primary live-operation triggers must never be blocked by unrelated background revisions; validate only true hard invariants (capacity, stock, authorization) under lock at commit time.
+- **Cross-Role Discoverability:** Preserve the distinct meaning of intermediate operational flags and primary workflow status so one team's action does not unexpectedly hide work from another team's filters. Follow the canonical domain model; this UX rule alone does not require a schema change.
+- **Relevant Concurrency Protection:** Avoid false conflicts from unrelated background changes, but preserve stale-data checks for relevant changes, especially amounts, quotation versions, permissions, capacity, and stock. Use the project's transaction/concurrency contract; never remove version checks merely to keep a button working. On a real conflict, explain what changed, preserve entered values, and offer a safe refresh/review/retry path.
+
+### Entry Points, Help Surfaces, and Brand Coverage
+
+- Inventory affected destinations and their callers: sidebar, dashboard, contextual/detail links, and direct URLs. Verify the declared behavior at every applicable entry point, not just the first link found.
+- Choose customer, staff, help, and print layouts by audience and task. Help need not inherit an admin shell. Record same-tab/new-tab behavior and return destination; preserve the original form's unsaved input and navigation state. These are project decisions, not a universal new-tab rule. If a new tab is required, use a real accessible link with appropriate opener isolation and make the behavior understandable.
+- Brand changes include applicable favicon formats, touch icons, tab titles, login/error screens, and print surfaces. Inspect the actual icon/title/rendered assets, and after an authorized deploy verify deployed asset identity and cache behavior. HTTP 200 alone does not prove the intended brand is visible.
 
 ---
 
@@ -209,7 +219,9 @@ Cloning must preserve proven behavior, not merely visual appearance, and must ne
 Every `[x]` in [CHECKLIST.md](CHECKLIST.md) requires verifiable evidence: file path/line, test name, screenshot, or command output.
 **Never** check off items based on "looks done" or assume build/unit tests prove visual quality.
 
-**Mandatory Rendered Visual Inspection (before reporting UI work complete or deploying):**
+**Mandatory Rendered Visual Inspection for affected visual/layout changes (before reporting them complete or deploying):**
+
+Logic-only changes may use focused functional evidence when it proves the affected contract; do not claim visual verification from it. Choose relevant viewports and roles by impact. A rendered inspection is not a mandate to run a full E2E suite after every edit.
 
 Inspect the rendered screen in a real browser (or Playwright screenshot + DOM geometry audit) across representative target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays):
 
@@ -230,19 +242,27 @@ Inspect the rendered screen in a real browser (or Playwright screenshot + DOM ge
 
 ### End-to-End User Flow & Cross-Role Walkthrough
 
-- **Persona Journey:** Exercise each primary role from login -> landing redirect -> visible menu/navigation -> completing the primary task -> reload and DB state verification (catches single-role users landing on forbidden pages or missing navigation).
+- **Persona Journey:** Exercise affected primary roles from login -> landing redirect -> visible menu/navigation -> completing the primary task -> reload and authorized persistence verification (catches single-role users landing on forbidden pages or missing navigation). For shared navigation/auth changes, include all affected roles; do not repeat unrelated journeys for a narrow change.
 - **Cross-Role State & Filter Integrity:** When multiple roles share records, walk the combined sequence end-to-end and verify that Role A's action leaves records discoverable under Role B's default filters and preserves canonical numbering/order even during search.
-- **Concurrent / Live Resilience:** Verify that expected concurrent background updates do not cause spurious conflicts on primary operator triggers when hard invariants still hold.
+- **Concurrent / Live Resilience:** Verify unrelated updates avoid false conflicts while relevant stale changes are rejected safely, with preserved input and recovery guidance.
+
+### Evidence, Blind Walkthrough, and Release Claims
+
+- Keep automated functional tests, inspected rendered output, and blind task walkthroughs separate. Each answers a different question; a passing scripted path does not prove discoverability.
+- When a blind walkthrough is requested or required by acceptance criteria, give the participant a role, goal, starting point, and constraints without click instructions or implementation hints. Record completion, confusion, wrong turns, and recovery. Identify whether the participant is an agent or a person; agent results are not human usability research.
+- Run focused checks while editing. Once the artifact is stable, run the justified broader gate and independent review at the project's cadence. Where no cadence exists, use one final review when warranted; fix blocking findings together and rerun affected checks without automatically reopening review.
+- Report `changed`, `tested`, `deployed`, and `verified on runtime` separately, tied to the revision/build, environment, roles, viewports, and observed scope. Mark missing proof as unverified. Local success, server-side rendering, or a production HTTP response cannot stand in for an authenticated production browser journey.
+- Changes to relevant behavior/build invalidate affected verification; documentation-only changes need a semantic check. Update completion notes only to the status actually proven, and honor any project requirement to wait for deployment before reporting resolution.
 
 ---
 
 ## Red Flags: STOP and Fix Before Shipping
 
 - Visual/layout UI work executed without pairing `gridgeist` (when available) or without inspecting rendered screenshots across target viewports.
-- Reporting UI work "verified" from build, typecheck, or API unit tests alone without browser/rendered visual inspection.
+- Reporting visual/layout work "verified" from build, typecheck, or API unit tests alone without rendered inspection.
 - Interactive buttons, test toggles, or admin links placed on a read-only display (TV / LED / kiosk), or operator links/technical notices leaked onto an end-user portal.
 - Reflexive box-in-box rounded cards where spacing, dividers, or typographic hierarchy would serve better, or unverified locale typography / clipped / overflowing text.
-- Testing only isolated endpoints without walking end-to-end persona journeys (login -> landing -> task -> reload) and cross-role filter interactions.
+- Claiming affected persona journeys or cross-role interactions are verified from isolated endpoint tests alone.
 - One role's intermediate confirmation mutating a primary status and hiding records from another role's active filter, or unrelated background revisions blocking a live critical action.
 - Filter strategy has no cost/latency rationale, fires excessive requests, or varies inconsistently within the same menu without documented justification.
 - Pagination is only Prev/Next or has a hardcoded non-standard page size (not defaulting to 10).
@@ -270,4 +290,4 @@ List work -> List + Search sections from [CHECKLIST.md](CHECKLIST.md)
 Form work -> Form + Error handling sections
 Delete/deactivate work -> Dialog / Destructive section
 Portal / Display / Multi-role work -> Surface Separation + Rendered Visual Inspection + User Flow Verification
-All work -> Companion `gridgeist` (when available) + States & Feedback + Rendered Visual Inspection + Evidence rule
+All work -> Applicable companion routing + States & Feedback + Evidence rule; visual/layout work also requires Rendered Visual Inspection

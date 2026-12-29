@@ -16,7 +16,7 @@ Tool preference explicitly chosen by the user, developer, or verified project po
 | One-off navigation, inspection, screenshot, or existing signed-in session | Connected Chrome extension or runtime-native browser |
 | Repo Playwright spec/config/fixture/CI work | Repository Playwright setup |
 | Repeatable regression, cross-browser coverage, trace, or committed baseline | Playwright |
-| Static, unit, or integration evidence already proves the behavior | Stop there; browser proof is unnecessary (prefer fast runners like Vitest) |
+| Static, unit, or integration evidence already proves a nonvisual contract | Stop there unless acceptance criteria require browser proof; these checks do not prove rendered layout or discoverability |
 
 The first time both connected Chrome/native browser and Playwright can answer an ambiguous task, offer the developer a concise choice:
 
@@ -35,6 +35,14 @@ Reuse that preference for the current work; do not ask again unless the task or 
 - Permission to run a test does not authorize additional login setup, installation, seed/reset, external services, or writes to an unverified environment.
 - Treat production and unknown targets as read-only until state-changing work is explicitly authorized.
 - After failure, inspect the existing error and artifacts and form a concrete hypothesis before rerunning.
+
+## UI acceptance and evidence boundaries
+
+When available, use `risk-based-testing` to choose depth and `ui-ux-best-practice` for application acceptance criteria; `gridgeist` owns visual direction. An affected layout needs inspected rendered evidence, but this can be a focused screenshot/geometry check rather than a full E2E suite. Logic-only edits do not automatically require a browser run. All tool and environment authorization gates still apply.
+
+For navigation changes, enumerate sidebar, dashboard, contextual links, and direct URLs. Assert the intended destination, same/new-tab behavior, preserved original page/input state, audience-appropriate shell, and permission outcome at applicable entry points.
+
+Report scripted functional tests, visual inspection, and blind walkthroughs separately. A blind participant receives the task goal without a click script; label agent versus human evidence. Bind results to the tested revision/build and environment. Local tests or production HTTP checks do not prove an authenticated production browser journey. Recheck affected evidence after behavior/build changes; follow project review cadence without repeating a full suite or independent review after every fix.
 
 ## Workflow
 

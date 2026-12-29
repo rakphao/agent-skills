@@ -75,13 +75,16 @@
 - [ ] Failed actions never fail silently and never bounce user-fixable errors to a full-page error screen
 
 ## Surface Separation & Composition (Paired with `gridgeist`)
+- [ ] Affected entry points inventoried and checked: sidebar, dashboard, contextual/detail links, and direct URLs
+- [ ] Customer/staff/help/print layouts match their audience; tab behavior and return destination are intentional and preserve unsaved input/navigation state
+- [ ] Brand changes cover applicable favicons, touch icons, tab titles, login/error/print surfaces; deployed asset identity and cache behavior checked after authorized deployment
 - [ ] **`gridgeist`** invoked alongside this skill (when available) as sole visual-direction owner; no conflicting visual theses blended silently
 - [ ] Non-interactive displays (TV / LED / kiosk / signage) contain **zero** interactive controls, test buttons, links, or admin chrome
 - [ ] Public / end-user portals expose only audience-relevant copy, timestamps, and links (no operator links, redundant "no login required" notices, or internal snapshot timestamps); promotional banners yield during active search
 - [ ] Layout establishes hierarchy via alignment, spacing, typography, full-width bands, and dividers rather than reflexive box-in-box rounded cards
 - [ ] Target-language fonts load cleanly without unintended fallback and line breaks read naturally across breakpoints
 
-## Rendered Visual Inspection (Mandatory Before Shipping UI)
+## Rendered Visual Inspection (Required for Affected Visual/Layout Changes)
 - [ ] Rendered in a real browser / Playwright across target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays) with visual evidence inspected
 - [ ] Zero horizontal/container overflow (`scrollWidth <= clientWidth`), no clipped text/URLs, and no clipped popovers or dialogs
 - [ ] Zero broken images (`naturalWidth > 0`) and zero 404 static/media/font assets
@@ -89,10 +92,17 @@
 - [ ] Observed viewports, flows, and remaining untested gaps reported honestly (never claim "verified" from build/unit tests alone)
 
 ## User Flow & Cross-Role Verification
-- [ ] Every primary role walked end-to-end: login -> landing redirect -> visible navigation -> task completion -> reload & DB state verification
-- [ ] Cross-role actions tested together: intermediate operational flags (e.g., frontline presence/check-in) stay separate from primary filter statuses so downstream teams never lose records from their filters
+- [ ] Affected primary roles walked end-to-end: login -> landing redirect -> visible navigation -> task completion -> reload & authorized persistence verification; shared changes cover all affected roles
+- [ ] Cross-role actions preserve the domain meaning of operational flags and primary statuses, keeping work discoverable in downstream filters without assuming a schema change
 - [ ] Canonical item/winner ordering remains intact when filtering or searching
-- [ ] Live critical actions are not blocked by unrelated background revision updates while hard invariants (capacity, stock, authorization) still hold
+- [ ] Unrelated updates avoid false conflicts; relevant stale changes (including money, versions, permissions, capacity, stock) are safely rejected with input preservation and recovery
+
+## Evidence & Release Status
+- [ ] Functional tests, inspected visual evidence, and blind walkthrough results are distinguished; logic-only changes do not claim visual proof
+- [ ] When required, blind participant receives a goal without click instructions; report agent/person identity, completion, confusion, and recovery without claiming agent results prove human usability
+- [ ] Focused checks run during edits; justified broader checks/review run on stable artifacts at project cadence, with affected rechecks after fixes
+- [ ] Changed/tested/deployed/runtime-verified status identifies revision/build, environment, roles, viewports, proof, and unverified gaps; local/HTTP evidence is not claimed as a production browser journey
+- [ ] Relevant artifact changes invalidate affected verification; completion notes reflect only proven status
 
 ## Minimum Tests (Core Forms / Primary Flows)
 - [ ] Invalid submit preserves values and renders field errors

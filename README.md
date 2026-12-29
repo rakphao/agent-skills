@@ -43,6 +43,12 @@ Some skills can optionally integrate with external skills when installed in your
 - `gridgeist` as the primary visual-direction companion automatically paired with `ui-ux-best-practice` (with `frontend-design` as fallback when `gridgeist` is unavailable)
 - Orca CLI for the optional Orca section in `worktree-closeout`
 
+## UI Quality Workflow
+
+For application UI work, `gridgeist` owns visual direction and `ui-ux-best-practice` owns interaction acceptance, entry-point coverage, audience-appropriate surfaces, and brand completeness. `risk-based-testing` selects verification depth; `playwright-ui-e2e` executes repository-owned browser checks when needed. Follow runtime authorization and project review cadence.
+
+Distinguish functional tests, inspected rendered output, and blind walkthroughs. Report changed, tested, deployed, and runtime-verified status against the actual revision and environment. Visual changes require rendered inspection; narrow changes do not imply a full E2E suite. Third-party companions remain externally owned and are not copied or modified here.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).
