@@ -24,7 +24,7 @@ This skill is the **Owner Acceptance Standard** for UI behavior and operational 
 
 ## Mandatory Companion Pairing: `gridgeist`
 
-When **`gridgeist`** is available in the runtime and the task creates, redesigns, polishes, or visually reviews any screen (admin, portal, dashboard, or display), **invoke `gridgeist` immediately alongside this skill** without waiting for a separate rule or user prompt.
+When **`gridgeist`** is available in the runtime and the task creates, redesigns, polishes, or visually reviews any screen (admin, portal, dashboard, or display), **invoke `gridgeist` immediately alongside this skill** without waiting for a separate rule or user prompt. Keep **`gridgeist` as the sole visual-direction owner** (do not blend it with another broad visual-design skill such as `frontend-design`). When delegating UI work to workers or subagents, name both `ui-ux-best-practice` and `gridgeist` explicitly in the task brief so visual alignment and behavioral contracts carry through.
 
 Keep ownership boundaries crisp so the two skills reinforce each other without conflict:
 
@@ -97,11 +97,12 @@ Decision criteria and common rationalizations: [RATIONALES.md](RATIONALES.md).
 | **Edit** | Form only + **Save / Cancel** | Delete, View, or unrelated actions on the Edit page |
 | **List** | Search, pagination, row actions | Embedding the full edit form |
 
-Post-save navigation must be intentional and tested by entry origin: editing from List returns to the exact prior List URL (preserving search, filters, sort, page, and page size); direct Edit returns to View. Create navigation (to View or to List page 1 with reset filters) must follow the documented project contract and be tested; never rely on `browser.back()`.
+Post-save navigation must be intentional and tested by entry origin: editing from List returns to the exact prior List URL (preserving search, filters, sort, page, and page size); direct Edit returns to View. Create navigation (to View or to List page 1 with reset filters) must follow the documented project contract and be tested; never rely on `browser.back()`. **Persona-safe post-action redirects:** staff/operator actions on an end-user record (such as returning a request for correction) must land back on the staff surface with confirmation feedback rather than redirecting staff into the end-user edit wizard.
 
 ## 4) Dialogs and Destructive Actions
 
 - Delete, deactivate, close, or hard-to-reverse approval actions must open a **confirmation dialog** first; never execute irreversibly on a single click.
+- **Pre-modal validation:** validate all required fields and display inline field errors **before** opening a confirmation dialog; never open a "Confirm?" modal while required form fields are missing or invalid.
 - Name the **specific entity** (for example, `Delete user **Jane Doe**?`) and describe the real-world consequence in plain language.
 - Confirmation button uses a **concrete action verb** (for example, `Delete user`), never generic `OK`.
 - **No backend jargon in the UI:** never expose terms like soft-delete, revision/entity log, technical audit trail names, raw status codes, or stack traces. Translate to user-facing impact (for example, "will no longer appear in active lists") only when accurate and helpful. Compliance and auditing belong in the **backend and reports**, not confirmation dialogs.
@@ -129,6 +130,8 @@ Showing a success message after redirect requires a **real flash mechanism** (se
 - **Preserve user-entered values on error.**
 - Reference related entities via **select or combobox controls**; **never ask users to type internal IDs**.
 - Mark required fields clearly; pressing Enter in text inputs submits the form; disable submit while saving.
+- **Multi-step and tabbed form validation routing:** never rely on native HTML5 `required` attributes inside hidden steps or inactive language/section tabs (browsers silently block submit without surfacing the field). On validation failure, display a form-level summary and **automatically navigate to the first step/tab containing an error** with visible inline field errors.
+- **Optimistic-lock / stale-write conflict guard:** bind version tokens (`expected_updated_at` / ETag) to the record snapshot loaded into the form, advancing the token only on a successful save or full reload. On a conflict error, never overwrite the form's token with refreshed server props to allow silent resubmission of stale inputs; show a clear conflict banner and require reload before resubmitting.
 - Field error messages must not shift neighboring controls out of alignment; reserve or manage vertical layout consistently.
 - Visible controls default to design-system components (select, combobox, date picker); use native controls only as an intentional decision that meets appearance and behavior standards (hidden inputs are exempt).
 
@@ -146,19 +149,22 @@ Showing a success message after redirect requires a **real flash mechanism** (se
 
 - Sticky headers when scrolling tall tables; row hover highlights; horizontal scroll on overflow without breaking page layout.
 - Format dates for the product's target locale in human-readable form (for example, localized calendar format such as Buddhist Era in Thai enterprise apps); never display raw ISO timestamps to end users.
+- Map audit/action-log event keys and entity/target types to distinct human-readable labels in the target locale; never leak raw dot-separated event keys or collapse multiple entity types into one repeated generic label in filters or tables.
 - Format numbers consistently; give the Actions column enough width; use compact table controls matching the project's design system.
 - Editable inline status controls use a compact action menu/dropdown whose trigger displays the current status; never use a generic placeholder like "Change status".
 
 ## 8) Permission-Aware Actions
 
 - Unauthorized actions: **hide or disable** (when disabled, provide a brief reason).
-- Always enforce permissions **server-side**; hiding UI buttons is not security.
+- Always enforce permissions **server-side**; hiding UI buttons is not security. **Strip sensitive fields from server-rendered page props** (for example, payment references, proof links, or internal notes) whenever the viewer lacks permission for that capability rather than only hiding them in client components.
+- **No silent permission widening:** when a user or tester cannot see an action button, verify whether the capability is intentionally separated before changing authorization; never broaden a policy (for example, `OR view-all`) to make a button appear without explicit owner approval.
 - High-impact or hard-to-reverse state transitions require: confirmation, disabled pending state, success/failure feedback, server-side authorization, and backend history logging per project policy (without exposing technical audit jargon in UI copy).
 
 ## 9) Microcopy and Accessibility (a11y)
 
-- Write clear end-user copy in the product's target language; **never** expose sprint notes, developer jargon, or internal identifiers.
-- Associate every `<label>` with its input; icon-only buttons require accessible screen-reader text; focus outlines must be clearly visible.
+- Write clear end-user copy in the product's target language; **never** expose sprint notes, developer jargon, raw translation keys (such as `auth.failed`), or internal identifiers.
+- **Locale-complete UI & initials:** when supporting multiple UI locales, verify every chrome surface on switch (breadcrumbs, sidebar, user menu, dialog close controls, native `<select>` options, and auth/validation errors). Handle locale-specific scripts and parenthetical suffixes cleanly in avatar initials and truncation helpers.
+- Associate every `<label>` with its input; icon-only buttons require accessible screen-reader text; focus outlines must be clearly visible. Verify readable contrast (target WCAG 2.2 AA `>= 4.5:1`) on alert, validation-summary, and status banners — not only primary buttons.
 - Announce dynamic loading, success, and error updates via live regions (`role="status"`, `role="alert"`, or framework equivalent).
 - **Every clickable element must use `cursor-pointer`**. Do not rely on browser defaults (`<button>` defaults to arrow) or component library defaults (for example, Radix/shadcn `DropdownMenuItem`, `SelectItem`, `DropdownMenuSubTrigger`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem` default to `cursor-default`). Override to `cursor-pointer` on every genuinely clickable element; style destructive actions distinctly; keep primary/secondary hierarchy clear.
 
@@ -176,6 +182,7 @@ Showing a success message after redirect requires a **real flash mechanism** (se
 - **Non-Interactive Displays (TV / LED / Kiosk / Digital Signage):** Keep strictly read-only. Omit all interactive buttons, test toggles, links, and admin chrome. Design explicitly for the target aspect ratio and viewing distance (for example, `1920x1080` 16:9).
 - **Public / End-User Portals:** Show only copy, timestamps, and links relevant to the end user's task. Omit internal operator links, redundant system explanations (such as "no login required"), and internal snapshot timestamps; hide promotional banners during active search so results appear immediately.
 - **Hierarchy Before Boxes:** Establish structure with alignment, spacing, typography, full-width bands/ribbons, and subtle dividers first. Reserve bordered cards for genuinely distinct interactive containers instead of wrapping every block in rounded boxes by reflex.
+- **Brand / CI Provenance & Theme Completeness:** Record official brand/CI sources separately from contrast-adjusted UI tokens (never present invented hex codes as official CI). Self-host approved logo assets instead of hotlinking external origins, render transparent emblems cleanly without wrapping them in unnecessary rounded-square frames, and confirm **Light-only vs Light+Dark** with the owner up front. When dark mode is disabled, enforce light mode end-to-end across SSR/HTML init scripts, middleware, client hooks, CSS, and settings (clearing stale dark cookies/storage) rather than only hiding a toggle.
 - **Verified Locale Typography & Line Wrapping:** Confirm target-language fonts (for example, Thai + Latin) load from verified/self-hosted sources without unintended fallback, and verify deliberate line breaks with zero clipping or overflow.
 - **Cross-Role Discoverability:** Preserve the distinct meaning of intermediate operational flags and primary workflow status so one team's action does not unexpectedly hide work from another team's filters. Follow the canonical domain model; this UX rule alone does not require a schema change.
 - **Relevant Concurrency Protection:** Avoid false conflicts from unrelated background changes, but preserve stale-data checks for relevant changes, especially amounts, quotation versions, permissions, capacity, and stock. Use the project's transaction/concurrency contract; never remove version checks merely to keep a button working. On a real conflict, explain what changed, preserve entered values, and offer a safe refresh/review/retry path.
@@ -225,8 +232,8 @@ Logic-only changes may use focused functional evidence when it proves the affect
 
 Inspect the rendered screen in a real browser (or Playwright screenshot + DOM geometry audit) across representative target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays):
 
-1. **Zero Overflow & Clean Wrapping:** Confirm `scrollWidth <= clientWidth`, no text or URL overflows its container, no popovers/dialogs clip at viewport edges, and target-language line breaks read naturally.
-2. **Verified Assets & Fonts:** Confirm zero broken images (`naturalWidth > 0`), zero 404 assets, and target fonts actually rendered.
+1. **Zero Overflow, Inner Clipping & Readable Contrast:** Confirm both page-level (`scrollWidth <= clientWidth`) and **inner-container / data-table widths** (especially at desktop `1280px`) have zero clipped headers/action columns and do not squeeze name columns into 4-6 narrow wrapped lines; verify no popovers/dialogs clip at viewport edges, target-language line breaks read naturally, and alert/validation banners meet WCAG 2.2 AA contrast.
+2. **Verified Assets, Fonts & Locale Switching:** Confirm zero broken images (`naturalWidth > 0`), zero 404 assets, target fonts actually rendered, and switching UI locales updates breadcrumbs, menus, `<select>` options, modal controls, and auth/validation errors with zero raw translation keys.
 3. **Zero Runtime Errors:** Confirm zero browser console errors, uncaught page errors, or failed network requests.
 4. **Honest Reporting:** Separate observed rendered evidence (viewports, flows, screenshots) from what was only inferred or remains untested.
 
@@ -249,7 +256,7 @@ Inspect the rendered screen in a real browser (or Playwright screenshot + DOM ge
 ### Evidence, Blind Walkthrough, and Release Claims
 
 - Keep automated functional tests, inspected rendered output, and blind task walkthroughs separate. Each answers a different question; a passing scripted path does not prove discoverability.
-- When a blind walkthrough is requested or required by acceptance criteria, give the participant a role, goal, starting point, and constraints without click instructions or implementation hints. Record completion, confusion, wrong turns, and recovery. Identify whether the participant is an agent or a person; agent results are not human usability research.
+- When a blind walkthrough is requested or required by acceptance criteria, give the participant ONLY a role, goal, starting URL, synthetic credentials, synthetic input fixtures, and constraints — no source code, routes, click instructions, or user manuals. Record completion, confusion, wrong turns, and recovery; explicitly separate **product defects** from **test-harness limitations**; fix confirmed P0/P1/P2 friction and retest affected flows in a fresh blind session without revealing prior fixes. Identify whether the participant is an agent or a person; agent results are proxy testing, not human usability research. When embedded user manuals are in scope, **author and screenshot them only after UX fixes pass blind testing** so manuals never mask confusing UI.
 - Run focused checks while editing. Once the artifact is stable, run the justified broader gate and independent review at the project's cadence. Where no cadence exists, use one final review when warranted; fix blocking findings together and rerun affected checks without automatically reopening review.
 - Report `changed`, `tested`, `deployed`, and `verified on runtime` separately, tied to the revision/build, environment, roles, viewports, and observed scope. Mark missing proof as unverified. Local success, server-side rendering, or a production HTTP response cannot stand in for an authenticated production browser journey.
 - Changes to relevant behavior/build invalidate affected verification; documentation-only changes need a semantic check. Update completion notes only to the status actually proven, and honor any project requirement to wait for deployment before reporting resolution.
@@ -258,8 +265,13 @@ Inspect the rendered screen in a real browser (or Playwright screenshot + DOM ge
 
 ## Red Flags: STOP and Fix Before Shipping
 
-- Visual/layout UI work executed without pairing `gridgeist` (when available) or without inspecting rendered screenshots across target viewports.
-- Reporting visual/layout work "verified" from build, typecheck, or API unit tests alone without rendered inspection.
+- Visual/layout UI work executed without pairing `gridgeist` (when available, as sole visual-direction owner), without carrying both skills into delegated worker briefs, or without inspecting rendered screenshots across target viewports.
+- Reporting visual/layout work "verified" from build, typecheck, API unit tests, or guided E2E alone without rendered inspection (including inner-table clipping and alert contrast).
+- Opening a confirmation dialog before validating required form fields, relying on hidden HTML5 `required` inside multi-step/tabbed forms, or overwriting a stale form's version token from server props after an optimistic-lock conflict.
+- Staff actions redirecting into end-user edit pages, silently widening permissions (`OR view-all`) to make a button visible, or sending sensitive fields in server page props while only hiding them in client components.
+- Hotlinking external official logos, wrapping transparent emblems in arbitrary rounded-square frames, claiming invented hex colors as official CI, or leaving partial dark-mode remnants after disabling dark mode.
+- Raw translation keys (`auth.failed`), raw event keys, repeated generic entity labels in audit filters, or untranslated breadcrumbs/`<select>` options after locale switching.
+- Writing embedded user manuals before blind usability remediation finishes, or handing manuals to blind testers during trials.
 - Interactive buttons, test toggles, or admin links placed on a read-only display (TV / LED / kiosk), or operator links/technical notices leaked onto an end-user portal.
 - Reflexive box-in-box rounded cards where spacing, dividers, or typographic hierarchy would serve better, or unverified locale typography / clipped / overflowing text.
 - Claiming affected persona journeys or cross-role interactions are verified from isolated endpoint tests alone.

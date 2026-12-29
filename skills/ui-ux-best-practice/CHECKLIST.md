@@ -37,6 +37,7 @@
 ## Edit Page
 - [ ] **Form only** + **Save / Cancel** buttons (no unrelated actions)
 - [ ] Edit entered from List returns to the exact List URL (search/filter/sort/page/page size) on Save/Cancel; direct Edit returns to View unless an approved project contract specifies otherwise
+- [ ] Staff/operator actions on end-user records redirect back to the staff surface with feedback (never into the end-user edit wizard)
 - [ ] Create success/cancel destinations follow a documented, owner-approved project contract and are tested
 
 ## Form (All Forms)
@@ -45,7 +46,8 @@
 - [ ] Validation and business errors return UI-displayable state (field-level / form-level / success)
 - [ ] Internal error codes are mapped to clear end-user messages before reaching the UI
 - [ ] Related entities use **select/combobox**, never raw ID text entry
-- [ ] Required fields are clearly marked
+- [ ] Required fields are clearly marked; multi-step/tabbed forms never rely on hidden HTML5 `required` attributes and automatically route validation failures to the first offending step/tab with visible summary and inline errors
+- [ ] Optimistic-lock / stale-write conflicts lock resubmission until reload (never silently adopt refreshed server `updated_at`/ETag props into stale form inputs)
 - [ ] **Submit button disables while pending** with pending copy ("Saving..."); Enter submits
 - [ ] Post-redirect success feedback uses a real flash mechanism or documented fallback (never claimed without implementation)
 - [ ] Inline field errors do not misalign adjacent controls
@@ -61,6 +63,7 @@
 
 ## Dialog / Destructive Actions
 - [ ] Opens confirmation dialog before destructive execution (never single-click irreversible)
+- [ ] **Pre-modal validation:** validates required fields and renders inline errors before opening confirmation dialogs
 - [ ] **Names the specific entity** + plain-language consequence; confirm button uses a concrete verb ("Delete user")
 - [ ] **No backend/technical jargon** (soft-delete, audit, revision, status code) in UI copy
 - [ ] High-impact actions disable while pending and report success/failure
@@ -78,7 +81,8 @@
 - [ ] Affected entry points inventoried and checked: sidebar, dashboard, contextual/detail links, and direct URLs
 - [ ] Customer/staff/help/print layouts match their audience; tab behavior and return destination are intentional and preserve unsaved input/navigation state
 - [ ] Brand changes cover applicable favicons, touch icons, tab titles, login/error/print surfaces; deployed asset identity and cache behavior checked after authorized deployment
-- [ ] **`gridgeist`** invoked alongside this skill (when available) as sole visual-direction owner; no conflicting visual theses blended silently
+- [ ] **`gridgeist`** invoked alongside this skill (when available) as sole visual-direction owner (not blended with `frontend-design`), and both skills named in delegated UI worker briefs
+- [ ] Brand/CI provenance recorded (official vs contrast-adjusted tokens separated); approved logos self-hosted and transparent emblems rendered cleanly without arbitrary rounded-square boxes; Light-only vs Light+Dark confirmed and enforced end-to-end (SSR/HTML/middleware/storage/settings) when dark mode is disabled
 - [ ] Non-interactive displays (TV / LED / kiosk / signage) contain **zero** interactive controls, test buttons, links, or admin chrome
 - [ ] Public / end-user portals expose only audience-relevant copy, timestamps, and links (no operator links, redundant "no login required" notices, or internal snapshot timestamps); promotional banners yield during active search
 - [ ] Layout establishes hierarchy via alignment, spacing, typography, full-width bands, and dividers rather than reflexive box-in-box rounded cards
@@ -86,8 +90,10 @@
 
 ## Rendered Visual Inspection (Required for Affected Visual/Layout Changes)
 - [ ] Rendered in a real browser / Playwright across target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays) with visual evidence inspected
-- [ ] Zero horizontal/container overflow (`scrollWidth <= clientWidth`), no clipped text/URLs, and no clipped popovers or dialogs
+- [ ] Zero page-level (`scrollWidth <= clientWidth`) AND zero **inner-container / data-table clipping** at desktop `1280px+` (action headers intact, name columns not squeezed into 4-6 narrow lines), no clipped text/URLs, and no clipped popovers or dialogs
+- [ ] Alert, validation-summary, and status banners meet readable contrast (target WCAG 2.2 AA `>= 4.5:1`)
 - [ ] Zero broken images (`naturalWidth > 0`) and zero 404 static/media/font assets
+- [ ] Locale switch sweep verified across breadcrumbs, sidebar, user menu, modal close buttons, `<select>` options, and auth/validation errors (zero raw translation/event keys)
 - [ ] Zero console errors, uncaught page errors, or failed network requests during normal interaction
 - [ ] Observed viewports, flows, and remaining untested gaps reported honestly (never claim "verified" from build/unit tests alone)
 
@@ -95,11 +101,12 @@
 - [ ] Affected primary roles walked end-to-end: login -> landing redirect -> visible navigation -> task completion -> reload & authorized persistence verification; shared changes cover all affected roles
 - [ ] Cross-role actions preserve the domain meaning of operational flags and primary statuses, keeping work discoverable in downstream filters without assuming a schema change
 - [ ] Canonical item/winner ordering remains intact when filtering or searching
-- [ ] Unrelated updates avoid false conflicts; relevant stale changes (including money, versions, permissions, capacity, stock) are safely rejected with input preservation and recovery
+- [ ] Unrelated updates avoid false conflicts; relevant stale changes (including money, versions, permissions, capacity, stock) are safely rejected with input preservation and recovery, and two-tab stale-edit conflicts reject silent overwrite until reload
+- [ ] Sensitive detail fields are stripped from server page props per permission (not merely hidden in client UI), and missing buttons are never "fixed" by silently widening policies without owner approval
 
 ## Evidence & Release Status
 - [ ] Functional tests, inspected visual evidence, and blind walkthrough results are distinguished; logic-only changes do not claim visual proof
-- [ ] When required, blind participant receives a goal without click instructions; report agent/person identity, completion, confusion, and recovery without claiming agent results prove human usability
+- [ ] When required, blind participant receives ONLY role, goal, starting URL, synthetic credentials, synthetic fixtures, and constraints (no code/routes/manuals); separate product defects from harness limitations, fix confirmed P0/P1/P2 friction and retest fresh, label agent runs as proxy testing, and author/screenshot embedded manuals only after blind tests pass
 - [ ] Focused checks run during edits; justified broader checks/review run on stable artifacts at project cadence, with affected rechecks after fixes
 - [ ] Changed/tested/deployed/runtime-verified status identifies revision/build, environment, roles, viewports, proof, and unverified gaps; local/HTTP evidence is not claimed as a production browser journey
 - [ ] Relevant artifact changes invalidate affected verification; completion notes reflect only proven status
@@ -112,7 +119,7 @@
 - [ ] When browser tests are requested: primary flows never hit a full-page error screen on validation failures
 
 ## Microcopy & Accessibility (a11y)
-- [ ] End-user copy in the product's target language; **no dev/internal text or raw IDs** exposed
+- [ ] End-user copy in the product's target language; **no dev/internal text, raw translation/event keys, collapsed generic audit entity labels, or raw IDs** exposed; avatar initials handle locale scripts and parentheses cleanly
 - [ ] Dates formatted for the target locale in human-readable form (never raw ISO timestamps)
 - [ ] Labels bound to inputs; icon-only buttons have screen-reader text; focus states are clearly visible
 - [ ] Dynamic loading/success/error states announce via live regions (`role="status"` / `role="alert"` or equivalent)

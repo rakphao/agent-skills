@@ -40,7 +40,13 @@ Treat filter interaction as a **surface contract**, not developer preference. Pa
 | "Add a quick toggle/button on the TV/display screen so we can test it" | Read-only displays must stay 100% control-free; test and control actions belong on operator surfaces or test harnesses, never on public signage or broadcast screens. |
 | "Wrap every section in a rounded card so it looks neat" | Reflexive box-in-box cards create visual noise and waste viewport space, especially on mobile portals and 16:9 displays; pair with `gridgeist` and build hierarchy through typography, spacing, dividers, and bands first. |
 | "Each API endpoint passed unit tests, so user flow is covered" | Isolated endpoint tests miss single-role login redirects, hidden menus, cross-role filter collisions (one role mutating another role's `pending` list), and background check-ins blocking live stage buttons. Walk the real cross-role journey end-to-end. |
-| "Leave `gridgeist` to global rules; this skill only covers CRUD" | Rules can be edited or omitted per environment. Embedding the `gridgeist` companion pairing inside `ui-ux-best-practice` guarantees both visual craft and behavioral rigor fire together across projects. |
+| "Leave `gridgeist` to global rules; this skill only covers CRUD" | Rules can be edited or omitted per environment. Embedding the `gridgeist` companion pairing inside `ui-ux-best-practice` (and passing both in delegated worker briefs) guarantees both visual craft and behavioral rigor fire together across projects. |
+| "Guided Playwright E2E passed 100%, so blind usability testing is redundant" | Guided E2E knows exact selectors, labels, and flows; it misses hidden wizard validation, misleading redirects, missing discoverable buttons, clipped inner tables, and confusing copy that a fresh-context blind tester catches immediately. |
+| "`documentElement.scrollWidth <= innerWidth`, so desktop layout has no clipping" | Overflow-hidden table wrappers hide clipped right-hand action headers and narrow 5-line wrapped columns from page-level `scrollWidth`. Inspect rendered screenshots and table container geometry at 1280px explicitly. |
+| "Reuse the refreshed `updated_at` prop after a conflict so the user can retry cleanly" | Copying a newer server timestamp into stale form inputs lets Tab B overwrite Tab A's saved changes on the second click. Lock resubmission on conflict and force reload before retrying. |
+| "Add `OR view-all` to the policy so the Export button appears for the officer" | Never silently widen authorization to fix a missing button or test failure. Confirm whether the permission is intentionally separate, and strip sensitive fields server-side from Inertia/page props rather than hiding them only in React. |
+| "Open the confirmation modal first and let server validation catch missing fields" | Asking users to confirm an incomplete submission wastes clicks and hides inline field errors behind a modal. Validate required fields before opening confirmation dialogs. |
+| "Write the embedded user guide in parallel to save time" | Early guides go stale after usability fixes, leak screenshots of unpolished UI, and risk contaminating blind usability tests. Author and screenshot guides only after UX remediation passes blind retesting. |
 
 ## Anti-Patterns
 
@@ -70,3 +76,8 @@ Treat filter interaction as a **surface contract**, not developer preference. Pa
 - Wrapping every block in bordered rounded cards by reflex instead of intentional composition and typography.
 - Letting one role's intermediate check-in/confirmation overwrite a primary status that another role filters on, or blocking live critical triggers on unrelated background revisions.
 - Stopping verification at single-endpoint tests without walking login-to-DB cross-role user flows.
+- Relying on guided E2E alone for major redesigns without fresh-context blind usability trials, or writing embedded manuals before blind UX remediation finishes.
+- Opening confirmation dialogs before validating required form fields, relying on hidden HTML5 `required` inside multi-step/tabbed forms, or adopting refreshed server `updated_at` props into stale forms after a conflict.
+- Silently widening authorization (`OR view-all`) to surface a missing UI button, or shipping sensitive fields in server props while only hiding them in client components.
+- Checking only page-level `overflowX` while ignoring clipped inner tables at 1280px, low-contrast alert banners, raw translation/event keys, or untranslated breadcrumbs/`<select>` options on locale switch.
+- Hotlinking external official logos, boxing transparent brand emblems inside arbitrary rounded squares, or leaving dark-mode remnants after disabling dark mode.
