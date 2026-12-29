@@ -2,29 +2,45 @@
 name: ui-ux-best-practice
 description: >
   Use whenever building, scaffolding, implementing, reviewing, or refactoring
-  CRUD/admin screens, including list, view, edit, form, table, dialog,
-  search/filter, pagination, row actions, loading/empty/error/success states,
-  microcopy, permissions, or destructive actions; also use when defining CRUD
-  acceptance criteria or kickoff checklists (including Thai triggers such as
-  "มาตรฐาน UI/UX", "ตรวจหน้า CRUD", "รีวิวหน้า admin").
+  web UIs, especially CRUD/admin screens (list, view, edit, form, table,
+  dialog, search/filter, pagination, row actions, permissions, destructive
+  actions), end-user portals, dashboards, or read-only displays (TV/kiosk);
+  also use for UI/UX acceptance criteria, visual inspection, and end-to-end
+  user-flow testing (Thai triggers: "มาตรฐาน UI/UX", "ตรวจหน้า CRUD",
+  "รีวิวหน้า admin", "รีวิว UX/UI"). Always pair with `gridgeist` when
+  available in the runtime so visual direction and behavioral contracts run
+  together automatically.
 ---
 
-# UI/UX Best Practice: Enterprise Admin / CRUD
+# UI/UX Best Practice: Web Apps, Admin / CRUD & Operational Flows
 
-UI standards for **list / view / edit / form / table / dialog** screens in enterprise admin applications used by non-developer staff and managers.
+UI and behavioral acceptance standards for **admin / CRUD screens, end-user portals, dashboards, and read-only displays** used by non-developer staff, operators, and end users.
 
-**Core principle:** Everything must be **human-readable, recoverable from mistakes, and transparent about what the system is doing**. When a verified reference page or component exists in the project, **clone that proven pattern** rather than inventing new UX per module.
+**Core principle:** Every screen must be **human-readable, audience-appropriate, recoverable from mistakes, visually verified on rendered viewports, and tested end-to-end across user roles**. When a verified reference page or component exists in the project, **clone that proven pattern** rather than inventing new UX per module.
 
-**Every rule below is mandatory and cannot be trimmed unilaterally.** Excuses such as "MVP / polish later / senior said so" do not waive these rules.
+**Every rule below is mandatory and cannot be trimmed unilaterally.** Excuses such as "MVP / polish later / build passed / senior said so" do not waive these rules.
 
-This skill is the **Owner Acceptance Standard** for CRUD work, independent of framework or component library. When triggered, load [CHECKLIST.md](CHECKLIST.md) and apply every applicable section as automatic acceptance criteria. Agents may not drop items on their own; if a real-world constraint conflicts, report the conflict and let the owner decide. Exceptions apply only when the owner explicitly overrides them for the current task.
+This skill is the **Owner Acceptance Standard** for UI behavior and operational quality, independent of framework or component library. When triggered, load [CHECKLIST.md](CHECKLIST.md) and apply every applicable section as automatic acceptance criteria. Agents may not drop items on their own; if a real-world constraint conflicts, report the conflict and let the owner decide. Exceptions apply only when the owner explicitly overrides them for the current task.
+
+## Mandatory Companion Pairing: `gridgeist`
+
+When **`gridgeist`** is available in the runtime and the task creates, redesigns, polishes, or visually reviews any screen (admin, portal, dashboard, or display), **invoke `gridgeist` immediately alongside this skill** without waiting for a separate rule or user prompt.
+
+Keep ownership boundaries crisp so the two skills reinforce each other without conflict:
+
+| Skill | Owns |
+|---|---|
+| **`gridgeist`** | Visual direction, brand/CI fidelity, composition, hierarchy, anti-slop (avoiding reflexive box-in-box cards), typography, spacing rhythm, and responsive recomposition |
+| **`ui-ux-best-practice`** | Behavioral and operational contracts: CRUD/list/form mechanics, surface boundaries, cross-role workflows, error recovery, permissions, microcopy, rendered inspection, and end-to-end user-flow verification |
+
+If `gridgeist` is not installed in the runtime, apply Section 10 and the Rendered Visual Inspection Gate in this skill directly (or pair with `frontend-design` when available).
 
 ## When to Use / Not Use
 
-**Use:** Admin/CRUD list, view, edit, form, table, dialog, and search screens; kickoff acceptance criteria; UI reviews for these flows.
+**Use:** Admin/CRUD list, view, edit, form, table, dialog, and search screens; operational consoles; end-user portals and read-only displays (TV/LED/kiosk); kickoff acceptance criteria; UI/UX and user-flow reviews.
 
-**Not:** Landing pages, marketing sites, or open-ended visual design (use `frontend-design` when available in the runtime).
-**Not:** Design tokens, sizing, colors, or typography (owned by the project's design system).
+**Not:** Purely static brand/marketing landing pages with no application workflow or operational data (let `gridgeist` lead alone).
+**Not:** Design tokens, color palettes, or typography scales (owned by the project's design system and `gridgeist`).
 
 **Supporting files:** [CHECKLIST.md](CHECKLIST.md) (acceptance criteria) and [RATIONALES.md](RATIONALES.md) (disallowed excuses and anti-patterns).
 
@@ -32,9 +48,11 @@ This skill is the **Owner Acceptance Standard** for CRUD work, independent of fr
 
 | Situation | Action |
 |---|---|
-| Main list page | Apply all of sections 1 and 2 (search, numbered pagination, row actions, states) |
+| Any UI creation, redesign, or visual review | Pair with **`gridgeist`** immediately (when available) + apply applicable sections of this skill and [CHECKLIST.md](CHECKLIST.md) |
+| Main list / CRUD page | Apply Sections 1-9 + Rendered Inspection + User Flow Verification |
 | Sub-table / sub-resource inside a detail page | Require empty state, permission-aware actions, and pending/error feedback; numbered pagination is optional for small datasets |
-| Tokens, colors, fonts, control sizing | Follow the project's design system; this skill does not define tokens |
+| End-user portal or read-only display (TV / LED / Kiosk) | Pair with **`gridgeist`** + apply Section 10 (Surface Archetypes), Section 9 (Microcopy/a11y), Rendered Inspection, and User Flow Verification |
+| Tokens, colors, fonts, visual composition | Defer to **`gridgeist`** and the project's design system; this skill governs behavior, surface hygiene, and verification |
 
 ---
 
@@ -149,6 +167,15 @@ Showing a success message after redirect requires a **real flash mechanism** (se
 | Delete confirmation | "Delete user **Jane Doe**? They will no longer appear in active lists." |
 | System error | "Something went wrong. Please contact the administrator." |
 
+## 10) Surface Archetypes, Composition Hygiene & Multi-Role Operations
+
+- **Non-Interactive Displays (TV / LED / Kiosk / Digital Signage):** Keep strictly read-only. Omit all interactive buttons, test toggles, links, and admin chrome. Design explicitly for the target aspect ratio and viewing distance (for example, `1920x1080` 16:9).
+- **Public / End-User Portals:** Show only copy, timestamps, and links relevant to the end user's task. Omit internal operator links, redundant system explanations (such as "no login required"), and internal snapshot timestamps; hide promotional banners during active search so results appear immediately.
+- **Hierarchy Before Boxes:** Establish structure with alignment, spacing, typography, full-width bands/ribbons, and subtle dividers first. Reserve bordered cards for genuinely distinct interactive containers instead of wrapping every block in rounded boxes by reflex.
+- **Verified Locale Typography & Line Wrapping:** Confirm target-language fonts (for example, Thai + Latin) load from verified/self-hosted sources without unintended fallback, and verify deliberate line breaks with zero clipping or overflow.
+- **Separate Operational Flags from Primary Workflow Status:** When multiple teams act on the same records (for example, stage/frontline check-in alongside a fulfillment/handover desk), store intermediate check flags separately from the primary filter status so one team's action never hides records from another team's filter.
+- **Zero-Block Live Critical Actions:** Primary live-operation triggers must never be blocked by unrelated background revisions; validate only true hard invariants (capacity, stock, authorization) under lock at commit time.
+
 ---
 
 ## Reference Patterns and Cloning
@@ -177,23 +204,46 @@ When the user designates a repo, starter, feature, or doc as a reference, comple
 
 Cloning must preserve proven behavior, not merely visual appearance, and must never silently omit contracts across different stacks.
 
-## Evidence Rule
+## Evidence Rule & Rendered Visual Inspection Gate
 
 Every `[x]` in [CHECKLIST.md](CHECKLIST.md) requires verifiable evidence: file path/line, test name, screenshot, or command output.
-**Never** check off items based on "looks done".
+**Never** check off items based on "looks done" or assume build/unit tests prove visual quality.
 
-## Minimum Tests (Core Forms and Flows)
+**Mandatory Rendered Visual Inspection (before reporting UI work complete or deploying):**
+
+Inspect the rendered screen in a real browser (or Playwright screenshot + DOM geometry audit) across representative target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays):
+
+1. **Zero Overflow & Clean Wrapping:** Confirm `scrollWidth <= clientWidth`, no text or URL overflows its container, no popovers/dialogs clip at viewport edges, and target-language line breaks read naturally.
+2. **Verified Assets & Fonts:** Confirm zero broken images (`naturalWidth > 0`), zero 404 assets, and target fonts actually rendered.
+3. **Zero Runtime Errors:** Confirm zero browser console errors, uncaught page errors, or failed network requests.
+4. **Honest Reporting:** Separate observed rendered evidence (viewports, flows, screenshots) from what was only inferred or remains untested.
+
+## Minimum Tests & End-to-End User Flow Verification
+
+### Core Form & Contract Tests
 
 - Invalid submit: entered values are preserved and field errors display inline.
 - Success path: data is actually created/updated and verified through service or database layers.
 - Business/duplicate error: displays inline in the form or near the action with no full-page error screen.
-- Permissions: unauthorized buttons are hidden/disabled or rejected per policy.
+- Permissions: unauthorized buttons are hidden/disabled and server endpoints reject unauthorized calls.
 - When browser testing is in scope: verify primary flows never bounce to a full-page error screen on validation failures.
+
+### End-to-End User Flow & Cross-Role Walkthrough
+
+- **Persona Journey:** Exercise each primary role from login -> landing redirect -> visible menu/navigation -> completing the primary task -> reload and DB state verification (catches single-role users landing on forbidden pages or missing navigation).
+- **Cross-Role State & Filter Integrity:** When multiple roles share records, walk the combined sequence end-to-end and verify that Role A's action leaves records discoverable under Role B's default filters and preserves canonical numbering/order even during search.
+- **Concurrent / Live Resilience:** Verify that expected concurrent background updates do not cause spurious conflicts on primary operator triggers when hard invariants still hold.
 
 ---
 
 ## Red Flags: STOP and Fix Before Shipping
 
+- Visual/layout UI work executed without pairing `gridgeist` (when available) or without inspecting rendered screenshots across target viewports.
+- Reporting UI work "verified" from build, typecheck, or API unit tests alone without browser/rendered visual inspection.
+- Interactive buttons, test toggles, or admin links placed on a read-only display (TV / LED / kiosk), or operator links/technical notices leaked onto an end-user portal.
+- Reflexive box-in-box rounded cards where spacing, dividers, or typographic hierarchy would serve better, or unverified locale typography / clipped / overflowing text.
+- Testing only isolated endpoints without walking end-to-end persona journeys (login -> landing -> task -> reload) and cross-role filter interactions.
+- One role's intermediate confirmation mutating a primary status and hiding records from another role's active filter, or unrelated background revisions blocking a live critical action.
 - Filter strategy has no cost/latency rationale, fires excessive requests, or varies inconsistently within the same menu without documented justification.
 - Pagination is only Prev/Next or has a hardcoded non-standard page size (not defaulting to 10).
 - List page only offers **"View"** and forces users into View before Edit/Delete.
@@ -219,4 +269,5 @@ Full rationalizations under pressure and anti-patterns: [RATIONALES.md](RATIONAL
 List work -> List + Search sections from [CHECKLIST.md](CHECKLIST.md)
 Form work -> Form + Error handling sections
 Delete/deactivate work -> Dialog / Destructive section
-All work -> Applicable States & Feedback + Evidence rule
+Portal / Display / Multi-role work -> Surface Separation + Rendered Visual Inspection + User Flow Verification
+All work -> Companion `gridgeist` (when available) + States & Feedback + Rendered Visual Inspection + Evidence rule

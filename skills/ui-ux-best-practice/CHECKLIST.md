@@ -1,6 +1,6 @@
-# UI/UX Acceptance Checklist: Enterprise Admin / CRUD
+# UI/UX Acceptance Checklist: Web Apps, Admin / CRUD & Operational Flows
 
-> **Owner Acceptance Standard:** Pair with [SKILL.md](SKILL.md). Whenever creating or reviewing CRUD screens, load this checklist automatically and apply every item in the relevant sections as acceptance criteria. Agents may not drop items unilaterally; escalate conflicts to the owner. Every `[x]` must attach evidence (file path/line, test name, screenshot, or command output).
+> **Owner Acceptance Standard:** Pair with [SKILL.md](SKILL.md) (and **`gridgeist`** whenever available for visual direction and layout composition). Whenever creating or reviewing UI screens, load this checklist automatically and apply every item in the relevant sections as acceptance criteria. Agents may not drop items unilaterally; escalate conflicts to the owner. Every `[x]` must attach verifiable evidence (file path/line, test name, screenshot, or command output).
 
 ## List Page
 - [ ] Top Search / Filter section exists (see Search / Filter Bar) and works end-to-end
@@ -73,6 +73,26 @@
 - [ ] Every empty list or section renders an empty state
 - [ ] No-results search state is distinct from a truly empty list and offers a way to clear filters
 - [ ] Failed actions never fail silently and never bounce user-fixable errors to a full-page error screen
+
+## Surface Separation & Composition (Paired with `gridgeist`)
+- [ ] **`gridgeist`** invoked alongside this skill (when available) as sole visual-direction owner; no conflicting visual theses blended silently
+- [ ] Non-interactive displays (TV / LED / kiosk / signage) contain **zero** interactive controls, test buttons, links, or admin chrome
+- [ ] Public / end-user portals expose only audience-relevant copy, timestamps, and links (no operator links, redundant "no login required" notices, or internal snapshot timestamps); promotional banners yield during active search
+- [ ] Layout establishes hierarchy via alignment, spacing, typography, full-width bands, and dividers rather than reflexive box-in-box rounded cards
+- [ ] Target-language fonts load cleanly without unintended fallback and line breaks read naturally across breakpoints
+
+## Rendered Visual Inspection (Mandatory Before Shipping UI)
+- [ ] Rendered in a real browser / Playwright across target viewports (mobile ~375px, desktop 1280px+, and `1920x1080` for 16:9 displays) with visual evidence inspected
+- [ ] Zero horizontal/container overflow (`scrollWidth <= clientWidth`), no clipped text/URLs, and no clipped popovers or dialogs
+- [ ] Zero broken images (`naturalWidth > 0`) and zero 404 static/media/font assets
+- [ ] Zero console errors, uncaught page errors, or failed network requests during normal interaction
+- [ ] Observed viewports, flows, and remaining untested gaps reported honestly (never claim "verified" from build/unit tests alone)
+
+## User Flow & Cross-Role Verification
+- [ ] Every primary role walked end-to-end: login -> landing redirect -> visible navigation -> task completion -> reload & DB state verification
+- [ ] Cross-role actions tested together: intermediate operational flags (e.g., frontline presence/check-in) stay separate from primary filter statuses so downstream teams never lose records from their filters
+- [ ] Canonical item/winner ordering remains intact when filtering or searching
+- [ ] Live critical actions are not blocked by unrelated background revision updates while hard invariants (capacity, stock, authorization) still hold
 
 ## Minimum Tests (Core Forms / Primary Flows)
 - [ ] Invalid submit preserves values and renders field errors

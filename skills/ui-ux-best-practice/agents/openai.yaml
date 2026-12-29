@@ -1,4 +1,4 @@
 interface:
   display_name: "UI/UX Best Practice"
-  short_description: "Owner acceptance standard for every CRUD/admin screen"
-  default_prompt: "Use $ui-ux-best-practice whenever building or reviewing a CRUD/admin screen, and load every relevant section of its CHECKLIST.md as acceptance criteria."
+  short_description: "Owner acceptance standard for web UIs, CRUD/admin, portals, and displays (paired with gridgeist)"
+  default_prompt: "Use $ui-ux-best-practice (paired with $gridgeist when available) whenever building or reviewing web UIs, CRUD/admin screens, portals, or displays, and verify every applicable item in CHECKLIST.md including rendered visual inspection and cross-role user flows."
