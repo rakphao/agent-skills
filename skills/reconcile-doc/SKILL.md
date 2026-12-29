@@ -21,7 +21,7 @@ When the same request also asks to commit and push (such as `ship` or `/ship`), 
    - unrelated wording that should remain.
 5. Separate reconciliation from a new decision. Sync an already-confirmed contract; request a decision before inventing a new one.
 6. Apply the narrowest complete update. Preserve valid user-owned content and follow the project's versioning, changelog, history, and instruction-file conventions instead of imposing new ones.
-7. Run a stale-term and required-term sweep across the affected scope. Review every match manually; historical mentions may be correct.
+7. Run a stale-term, required-term, and UTF-8/mojibake encoding sweep across the affected Markdown/doc scope (reject invalid UTF-8 bytes such as CP1252 `0x97` or garbled multi-byte sequences and verify local relative links resolve). Review every match manually; historical mentions may be correct.
 8. Report changed docs, authority/evidence used, deliberate exclusions, unresolved conflicts, and verification performed.
 
 ## Stop conditions
@@ -43,6 +43,7 @@ Do not create a lesson automatically. Record one only when a recurring, high-imp
 - Bumping versions or adding changelogs where the project has no such convention.
 - Triggering a full documentation sweep for a code-only change that cannot affect docs.
 - Turning one incident into a permanent rule.
+- Leaving invalid UTF-8 bytes or mojibake in Markdown files undetected across Windows/POSIX edits.
 
 ## Done
 
