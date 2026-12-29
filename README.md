@@ -32,7 +32,7 @@ npx skills add rakphao/agent-skills
 | `risk-based-testing` | EN | Select verification depth (strict RED-GREEN, tracer bullets, or direct checks) by failure risk |
 | `route-sdlc-reviews` | EN | Route proportionate independent SDLC reviews by artifact, risk, and capability |
 | `ship-work` | EN | Safely verify, reconcile docs if needed, commit, and push completed work |
-| `ui-ux-best-practice` | EN | Owner acceptance checklist and standards for enterprise admin/CRUD interfaces |
+| `ui-ux-best-practice` | EN | Owner acceptance standard for web UIs, CRUD/admin, portals, and displays (paired with `gridgeist`, visual inspection, and cross-role user-flow gates) |
 | `worktree-closeout` | EN | Safely reconcile and close Git (and optional Orca) worktrees |
 
 ## Optional External Companions
@@ -40,7 +40,7 @@ npx skills add rakphao/agent-skills
 Some skills can optionally integrate with external skills when installed in your runtime (none are required to use this repository standalone):
 
 - `handoff` and `code-review` (for example from `mattpocock/skills`) for `moving-work` and `route-sdlc-reviews`
-- `frontend-design` for non-CRUD / open-ended visual design alongside `ui-ux-best-practice`
+- `gridgeist` as the primary visual-direction companion automatically paired with `ui-ux-best-practice` (with `frontend-design` as fallback when `gridgeist` is unavailable)
 - Orca CLI for the optional Orca section in `worktree-closeout`
 
 ## License
