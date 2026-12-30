@@ -28,7 +28,7 @@ npx skills add rakphao/agent-skills
 | `powershell-compatible` | EN | Prevent Windows PowerShell (`pwsh`) quoting, path, redirection, and exit-code pitfalls |
 | `production-incident-remediation` | EN | Safely investigate and remediate live production security incidents with reversible steps |
 | `reconcile-doc` | EN | Reconcile stale project documentation against current code, schema, config, and decisions |
-| `reconcile-doc-and-ship-work` | EN | Run full project doc reconciliation followed by safe commit and push (`reconcile-doc` + `ship-work`) |
+| `reconcile-doc-and-ship-work` | EN | Reconcile project docs and ship once. Use `all sessions` for an Orca workspace handoff or `all sessions status only` for a read-only progress report |
 | `risk-based-testing` | EN | Select verification depth (strict RED-GREEN, tracer bullets, or direct checks) by failure risk |
 | `route-sdlc-reviews` | EN | Route proportionate independent SDLC reviews by artifact, risk, and capability |
 | `ship-work` | EN | Safely verify, reconcile docs if needed, commit, and push completed work |
