@@ -11,7 +11,7 @@ Install individual skills or the full collection using your agent's skill loader
 npx skills add rakphao/agent-skills
 ```
 
-## Included Skills (19)
+## Included Skills (20)
 
 | Skill | Language | Summary |
 |---|---|---|
@@ -36,9 +36,15 @@ npx skills add rakphao/agent-skills
 | `ui-ux-best-practice` | EN | Owner acceptance standard for web UIs, CRUD/admin, portals, and displays (paired with `gridgeist`, visual inspection, and cross-role user-flow gates) |
 | `worktree-closeout` | EN | Safely reconcile and close Git (and optional Orca) worktrees |
 
+## Orca workspace reconciliation
+
+Install `reconcile-doc-and-ship-work`, `reconcile-doc` and `ship-work` together for shipping. The `reconcile-doc-and-ship-work-all-sessions` shortcut uses the same workflow. Workspace mode requires Orca CLI and its matching `orca-cli` guide. Use `status only` for a read-only progress report.
+
+When Orca reports `agent_no_transcript` for a local Antigravity terminal, the [optional Python helper](skills/reconcile-doc-and-ship-work/scripts/agy_replies.py) checks the provider link, exact workspace and local conversation metadata before reading visible assistant replies. It uses Python 3 and SQLite in read-only mode. The command line reports counts only. These replies cannot establish user approval or complete conversation history. Report missing coverage if the local format or identity checks fail.
+
 ## Optional External Companions
 
-Some skills can optionally integrate with external skills when installed in your runtime (none are required to use this repository standalone):
+Other workflows can use these external companions when available.
 
 - `handoff` and `code-review` (for example from `mattpocock/skills`) for `moving-work` and `route-sdlc-reviews`
 - `gridgeist` as the primary visual-direction companion automatically paired with `ui-ux-best-practice` (with `frontend-design` as fallback when `gridgeist` is unavailable)
